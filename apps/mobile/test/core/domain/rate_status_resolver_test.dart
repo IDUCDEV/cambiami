@@ -5,8 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('RateStatusResolver', () {
-    // Reloj fijo: todos los cálculos deben depender de este `now`,
-    // nunca de DateTime.now() real.
+    // Reloj fijo: todos los cálculos dependen de este `now`.
     late DateTime now;
     late RateStatusResolver resolver;
 
@@ -16,57 +15,157 @@ void main() {
     });
 
     test('retorna alDia cuando una tasa oficial está dentro del umbral', () {
-      // TODO: preparar publishedAt/fetchedAt relativos a `now`.
-      // Pista: oficial usa 26 h; un dato de 19 h de edad debe estar al día.
+      // Arrange
+      final publishedAt = now.subtract(const Duration(hours: 19));
+      final fetchedAt = now.subtract(const Duration(hours: 18, minutes: 55));
 
-      // TODO: llamar a resolver.resolve(...).
+      // Act
+      final result = resolver.resolve(
+        type: RateType.oficial,
+        publishedAt: publishedAt,
+        fetchedAt: fetchedAt,
+        hasConnectionError: false,
+      );
 
-      // TODO: expect(resultado, RateStatus.alDia).
+      // Assert
+      expect(result, RateStatus.alDia);
     });
 
     test('retorna desactualizado cuando una tasa oficial supera el umbral', () {
-      // TODO: preparar publishedAt/fetchedAt relativos a `now`.
-      // Pista: 27 h de edad supera el umbral de 26 h.
+      // Arrange
+      final publishedAt = now.subtract(const Duration(hours: 27));
+      final fetchedAt = now.subtract(const Duration(hours: 26, minutes: 55));
 
-      // TODO: llamar a resolver.resolve(...).
+      // Act
+      final result = resolver.resolve(
+        type: RateType.oficial,
+        publishedAt: publishedAt,
+        fetchedAt: fetchedAt,
+        hasConnectionError: false,
+      );
 
-      // TODO: expect(resultado, RateStatus.desactualizado).
+      // Assert
+      expect(result, RateStatus.desactualizado);
     });
 
-    test('retorna sinConexion cuando hay error de conexión aunque el dato sea reciente', () {
-      // TODO: dato muy reciente + hasConnectionError: true.
-      // Pista: sinConexion gana siempre.
+    test('sinConexion gana aunque el dato sea reciente', () {
+      // Arrange
+      final publishedAt = now.subtract(const Duration(minutes: 10));
 
-      // TODO: llamar a resolver.resolve(...).
+      // Act
+      final result = resolver.resolve(
+        type: RateType.p2pBuy,
+        publishedAt: publishedAt,
+        fetchedAt: now,
+        hasConnectionError: true,
+      );
 
-      // TODO: expect(resultado, RateStatus.sinConexion).
+      // Assert
+      expect(result, RateStatus.sinConexion);
     });
 
     test('usa fetchedAt cuando publishedAt es null', () {
-      // TODO: publishedAt: null + fetchedAt reciente.
-      // Pista: el resolver debe usar fetchedAt como base de la edad.
+      // Arrange
+      final fetchedAt = now.subtract(const Duration(hours: 1));
 
-      // TODO: llamar a resolver.resolve(...).
+      // Act
+      final result = resolver.resolve(
+        type: RateType.oficial,
+        publishedAt: null,
+        fetchedAt: fetchedAt,
+        hasConnectionError: false,
+      );
 
-      // TODO: expect(resultado, RateStatus.alDia).
+      // Assert
+      expect(result, RateStatus.alDia);
     });
 
-    test('define el borde exacto del umbral', () {
-      // TODO: consumar la decisión del resolver: usa >= en el código.
-      // Pista: oficial con edad exactamente 26 h debe dar desactualizado.
+    test('usa fetchedAt antiguo cuando publishedAt es null', () {
+      // Arrange
+      final fetchedAt = now.subtract(const Duration(hours: 27));
 
-      // TODO: llamar a resolver.resolve(...).
+      // Act
+      final result = resolver.resolve(
+        type: RateType.oficial,
+        publishedAt: null,
+        fetchedAt: fetchedAt,
+        hasConnectionError: false,
+      );
 
-      // TODO: expect(resultado, RateStatus.desactualizado).
+      // Assert
+      expect(result, RateStatus.desactualizado);
+    });
+
+    test('marca desactualizado en el borde exacto del umbral oficial', () {
+      // Arrange
+      final publishedAt = now.subtract(const Duration(hours: 26));
+
+      // Act
+      final result = resolver.resolve(
+        type: RateType.oficial,
+        publishedAt: publishedAt,
+        fetchedAt: now,
+        hasConnectionError: false,
+      );
+
+      // Assert
+      expect(result, RateStatus.desactualizado);
     });
 
     test('aplica el umbral P2P a las tres variantes', () {
-      // TODO: verificar p2pBuy, p2pSell y p2pAvg con el mismo umbral de 2 h.
-      // Pista: puedes hacer un ciclo sobre [RateType.p2pBuy, ...].
+      // Arrange
+      const p2pTypes = <RateType>[
+        RateType.p2pBuy,
+        RateType.p2pSell,
+        RateType.p2pAvg,
+      ];
+      final publishedAt = now.subtract(const Duration(hours: 1));
 
-      // TODO: preparar datos recientes y ejecutar resolver.resolve(...).
+      // Act
+      final results = <RateStatus>[
+        for (final type in p2pTypes)
+          resolver.resolve(
+            type: type,
+            publishedAt: publishedAt,
+            fetchedAt: now,
+            hasConnectionError: false,
+          ),
+      ];
 
-      // TODO: expect(resultado, RateStatus.alDia).
+      // Assert
+      expect(results, <RateStatus>[
+        RateStatus.alDia,
+        RateStatus.alDia,
+        RateStatus.alDia,
+      ]);
+    });
+
+    test('marca desactualizado P2P fuera del umbral', () {
+      // Arrange
+      const p2pTypes = <RateType>[
+        RateType.p2pBuy,
+        RateType.p2pSell,
+        RateType.p2pAvg,
+      ];
+      final publishedAt = now.subtract(const Duration(hours: 3));
+
+      // Act
+      final results = <RateStatus>[
+        for (final type in p2pTypes)
+          resolver.resolve(
+            type: type,
+            publishedAt: publishedAt,
+            fetchedAt: now,
+            hasConnectionError: false,
+          ),
+      ];
+
+      // Assert
+      expect(results, <RateStatus>[
+        RateStatus.desactualizado,
+        RateStatus.desactualizado,
+        RateStatus.desactualizado,
+      ]);
     });
   });
 }

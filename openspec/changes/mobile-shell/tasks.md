@@ -16,7 +16,7 @@
 - [x]  3.2 Implementar `Failure`, `Exception` y `ErrorMapper`; verificar que cada `Failure` produce un mensaje no vacío y que `ServerFailure(401)` no se reintenta
   - Nota: migrado a contrato sellado (ADR 0004) — `Failure` sin `message`, discriminador `field` (`amount`/`rate`), `from(Object)` + `fromAppException`. El mensaje no vacío se verifica sobre `ErrorMapper.map(...).message`.
 - [x]  3.3 Implementar `PreferencesService` sobre `SharedPreferencesWithCache` con un `allowList` de las cuatro claves versionadas; verificar lectura, escritura, rechazo de una clave fuera de la lista y descarte por cambio de versión con un doble en memoria — **Cerrado**. Contrato `PreferencesService` en `core/data/local/preferences_service.dart`, seam `PreferencesStore`, implementación `SharedPreferencesService` con `allowList` cerrado de 4 claves v1, adaptador `SharedPreferencesStore` para producción, y 7 tests con doble en memoria (`flutter analyze` limpio, `124/124` tests).
-- [ ]  3.4 Implementar `RateStatusResolver` y los enums del kernel (`RateType`, `RateStatus`); verificar los tres estados con reloj inyectado
+- [x]  3.4 Implementar `RateStatusResolver` y los enums del kernel (`RateType`, `RateStatus`); verificar los tres estados con reloj inyectado — **Cerrado**. Enums `RateType`/`RateStatus`, umbrales en `Constants` (26 h oficial, 2 h P2P), resolver con reloj inyectado y prioridad `sinConexion` > `desactualizado` > `alDia`; 8 tests AAA con reloj fijo (`flutter analyze` limpio, `132/132` tests).
 
 ## 4. Composición y navegación
 
