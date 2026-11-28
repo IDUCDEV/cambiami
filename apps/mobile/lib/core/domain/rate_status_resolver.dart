@@ -5,6 +5,7 @@ import 'package:cambiami/core/domain/enums/rate_type.dart';
 class RateStatusResolver {
   RateStatusResolver({DateTime Function()? now})
     : _now = now ?? DateTime.now; // guarda el reloj
+
   final DateTime Function() _now;
 
   RateStatus resolve({
@@ -13,7 +14,7 @@ class RateStatusResolver {
     required DateTime fetchedAt,
     required bool hasConnectionError,
   }) {
-    //validamos primero que haya conectividad
+    // Validamos primero que haya conectividad.
     final now = _now();
     final published = publishedAt ?? fetchedAt;
     final age = now.difference(published);
@@ -31,9 +32,9 @@ class RateStatusResolver {
         return RateStatus.alDia;
       case RateType.p2pSell:
         if (age >= Constants.p2pFreshnessThreshold) {
-            return RateStatus.desactualizado;
-          }
-          return RateStatus.alDia;
+          return RateStatus.desactualizado;
+        }
+        return RateStatus.alDia;
       case RateType.p2pAvg:
         if (age >= Constants.p2pFreshnessThreshold) {
           return RateStatus.desactualizado;
