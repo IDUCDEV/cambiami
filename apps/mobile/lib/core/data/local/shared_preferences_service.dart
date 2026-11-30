@@ -1,6 +1,8 @@
 import 'package:cambiami/core/data/local/preferences_service.dart';
 import 'package:cambiami/core/data/local/preferences_store.dart';
+import 'package:injectable/injectable.dart';
 
+@LazySingleton(as: PreferencesService)
 class SharedPreferencesService implements PreferencesService {
   SharedPreferencesService(this._store);
 
