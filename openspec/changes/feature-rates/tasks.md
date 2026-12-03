@@ -13,6 +13,8 @@
 - [ ] 2.4 Verificar que un JSON corrupto o sin `rows` se trata como cache ausente y no lanza excepción (REQ-CAT-007)
 - [ ] 2.5 Implementar `RatesRepositoryImpl` con el `StreamController` en memoria de la selección; verificar que `selectRate`, `saveCustomRate` y `clearCustomRate` emiten un valor nuevo
 - [ ] 2.6 Verificar que la selección huérfana cae a `CatalogRate(USD, oficial)` y reescribe la preferencia (D5)
+- [ ] 2.7 Crear `core/network/network_info.dart` con `hasInternetAccess` y `onStatusChange`; implementar el adapter con `internet_connection_checker_plus`, registrarlo en DI y verificar con un fake, sin acoplar los tests al plugin (D12, ADR 0008)
+- [ ] 2.8 Verificar que `RatesRepositoryImpl` no llama al datasource remoto si `hasInternetAccess` es false, y que un fallo HTTP real sigue cayendo a cache (D12)
 
 ## 3. Usecases
 
@@ -27,6 +29,7 @@
 - [ ] 4.3 Implementar `SelectionCubit` con `select`, `saveCustom` y `clearCustom`; verificar que el estado inicial sale del cache
 - [ ] 4.4 Implementar `CustomRateCubit` con `inputChanged` y `save`; verificar `CustomRateEditing.isValid` con coma, punto, vacío y `0`
 - [ ] 4.5 Verificar que `RatesCubit` y `SelectionCubit` están registrados como `@lazySingleton` y `CustomRateCubit` como `@injectable` (D6)
+- [ ] 4.6 Verificar que `RatesCubit` escucha `onStatusChange`, refresca una sola vez al recuperar internet y cancela la suscripción en `close()` (D12)
 
 ## 5. Pantalla Tasas (05)
 
@@ -60,7 +63,7 @@
 
 | Req | Tareas | Test |
 |---|---|---|
-| REQ-CAT-001 | 1.1, 1.3, 2.1, 2.5, 3.1, 4.1 | `rates_repository_test`, `rates_cubit_test` |
+| REQ-CAT-001 | 1.1, 1.3, 2.1, 2.5, 2.7, 2.8, 3.1, 4.1, 4.6 | `rates_repository_test`, `rates_cubit_test`, `network_info_test` |
 | REQ-CAT-002 | 1.1, 5.1, 5.3, 5.4 | `rates_page_test` |
 | REQ-CAT-003 | 1.1, 5.2, 5.1 | `freshness_strip_test`, `rate_card_test` |
 | REQ-CAT-004 | 4.1, 5.5, 5.6 | `rates_page_test` |

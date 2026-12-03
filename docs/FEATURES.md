@@ -321,6 +321,7 @@ pasa a `CalculatorCubit` al arrancar, no en caliente (§5.3).
 | Quitar | `path_provider` | Solo lo usaba Isar |
 | Agregar | `shared_preferences` | Cache y preferencias (ADR 0003) |
 | Agregar | `lucide_icons_flutter` | Iconografía única del diseño (§6); `lucide_icons` 0.257 no compila con Flutter 3.47 |
+| Agregar | `internet_connection_checker_plus` | Detección activa de conectividad y reconexión (REQ-CAT-001, REQ-CAL-004, ADR 0008) |
 | Mantener | `url_launcher` | Compartir por WhatsApp |
 | Mantener | `intl` | Base de `EsVeFormatter` |
 | Mantener | `get_it`, `injectable`, `injectable_generator` | ADR 0002 |

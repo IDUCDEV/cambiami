@@ -1,16 +1,18 @@
 ## Purpose
 
 Convierte la vista `rates_latest` en el catálogo que ve el usuario y en la tasa
-con la que calcula: lectura con cache primero, agrupación por mercado, procedencia
-y frescura visibles, selección persistente y tasa manual local.
+con la que calcula: lectura con cache primero, refresco al recuperar la conexión,
+agrupación por mercado, procedencia y frescura visibles, selección persistente y
+tasa manual local.
 
 ## ADDED Requirements
 
 ### Requirement: Catálogo disponible al abrir (REQ-CAT-001)
 
 El módulo SHALL mostrar el catálogo desde el cache local antes de cualquier
-respuesta de red, SHALL refrescarlo en segundo plano y SHALL conservar el catálogo
-visible si el refresco falla.
+respuesta de red, SHALL refrescarlo en segundo plano, SHALL conservar el catálogo
+visible si el refresco falla, SHALL evitar la consulta remota cuando no haya
+conectividad y SHALL refrescar automáticamente al recuperarla.
 
 #### Scenario: Arranque con cache
 - **WHEN** la app arranca con `cambiami.rates.v1` escrito
@@ -27,6 +29,14 @@ visible si el refresco falla.
 #### Scenario: Refresco fallido con cache
 - **WHEN** la consulta falla y existe cache
 - **THEN** se conservan las filas cacheadas y el estado pasa a `sinConexion`
+
+#### Scenario: Sin conectividad detectada
+- **WHEN** no hay conectividad antes de consultar `rates_latest`
+- **THEN** no se ejecuta la petición remota, se conservan las filas cacheadas y el estado pasa a `sinConexion`
+
+#### Scenario: Recuperación de conexión
+- **WHEN** la conectividad vuelve mientras el catálogo está visible
+- **THEN** el catálogo se refresca automáticamente, conserva las filas y deja de estar en `sinConexion` si la consulta responde
 
 ### Requirement: Catálogo agrupado por mercado (REQ-CAT-002)
 
