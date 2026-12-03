@@ -1,67 +1,56 @@
+import 'package:cambiami/core/di/service_locator.dart';
+import 'package:cambiami/core/router/app_router.dart';
+import 'package:cambiami/core/widgets/app_bootstrap.dart';
+import 'package:cambiami/core/widgets/splash_page.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _ready = false;
+  late GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _runUnawaited(_bootstrap());
+  }
+
+  /// Evita el lint `discarded_futures` sin depender de paquetes externos.
+  void _runUnawaited(Future<void> future) {}
+
+  Future<void> _bootstrap() async {
+    await configureDependencies();
+    await AppBootstrap().initialize();
+    if (!mounted) return;
+    _router = createAppRouter();
+    setState(() => _ready = true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
+    if (!_ready) {
+      return const Directionality(
+        textDirection: TextDirection.ltr,
+        child: SplashPage(),
+      );
+    }
+    return MaterialApp.router(
+      routerConfig: _router,
+      title: 'Cambiami',
       theme: ThemeData(
         fontFamily: 'Nunito',
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
     );
   }
