@@ -2,6 +2,8 @@ import 'package:cambiami/core/router/pages/calculator_page.dart';
 import 'package:cambiami/core/router/pages/information_page.dart';
 import 'package:cambiami/core/router/pages/rates_page.dart';
 import 'package:cambiami/core/router/pages/settings_page.dart';
+import 'package:cambiami/core/widgets/app_tab_bar.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,8 +22,22 @@ GoRouter createAppRouter() {
     routes: <RouteBase>[
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          // TODO(4.3): sustituir este Scaffold por AppTabBar.
-          return Scaffold(body: navigationShell);
+          return Stack(
+            children: [
+              navigationShell,
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: AppTabBar(
+                  key: const Key('app_tab_bar'),
+                  currentIndex: navigationShell.currentIndex,
+                  onDestinationSelected: (index) => navigationShell.goBranch(
+                    index,
+                    initialLocation: index == navigationShell.currentIndex,
+                  ),
+                ),
+              ),
+            ],
+          );
         },
         branches: <StatefulShellBranch>[
           // Rama 1: Calculadora (`/`).

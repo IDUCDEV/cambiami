@@ -22,7 +22,7 @@
 
 - [x]  4.1 Configurar GetIt + `injectable` con `service_locator.dart` y `external_module.dart`; verificar con un test de humo que resuelve `PreferencesService`
 - [x]  4.2 Implementar `app_router.dart` con `StatefulShellRoute.indexedStack`, las rutas `/`, `/tasas`, `/configuracion` y `/informacion`; verificar navegación y `pop` en un widget test
-- [ ]  4.3 Implementar `AppTabBar` con tres destinos, FAB central de 60 px y estados activo/inactivo; verificar con golden test a 390 px de ancho
+- [x]  4.3 Implementar `AppTabBar` con tres destinos, FAB central de 60 px y estados activo/inactivo; verificar con golden test a 390 px de ancho
 - [ ]  4.4 Implementar `AppBootstrap` y `SplashPage` con espera mínima de 400 ms, emblema glossy a 160 px sobre `#29243D`, lectura de cache y preferencias antes del primer frame útil y lanzamiento de la red sin esperarla; verificar que el primer frame útil es la calculadora y que no se puede volver al splash
 
 ## 5. Localización

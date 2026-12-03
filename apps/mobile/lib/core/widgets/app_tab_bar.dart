@@ -32,7 +32,6 @@ class AppTabBar extends StatelessWidget {
     // Alto total 88 = 16 de overhang del FAB + 72 de barra visible.
     // Ancho del canvas de referencia del golden: 390.
     return SizedBox(
-      key: const Key('app_tab_bar'),
       height: AppSpacing.fabOverhang + AppSpacing.tabBarHeight, // 88
       width: 390,
       // Insets laterales de la barra flotante: 16 a cada lado.
@@ -49,6 +48,7 @@ class AppTabBar extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: Container(
+                  key: const Key('app_tab_bar_pill'),
                   height: AppSpacing.tabBarHeight, // 72
                   decoration: const BoxDecoration(
                     color: AppColors.bgSurface,
@@ -178,6 +178,7 @@ class AppTabBar extends StatelessWidget {
             Positioned(
               top: 0,
               child: Container(
+                key: const Key('fab_calculadora'),
                 width: AppSpacing.fabSize, // 60
                 height: AppSpacing.fabSize, // 60
                 decoration: BoxDecoration(
