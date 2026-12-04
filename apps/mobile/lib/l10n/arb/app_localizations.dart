@@ -140,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashVersion.
   ///
   /// In es, this message translates to:
-  /// **'v1.0 · TasaVE C.A.'**
+  /// **'v1.0'**
   String get splashVersion;
 
   /// No description provided for @retry.

@@ -33,7 +33,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get splashTagline => 'La tasa, clara y al día.';
 
   @override
-  String get splashVersion => 'v1.0 · TasaVE C.A.';
+  String get splashVersion => 'v1.0';
 
   @override
   String get retry => 'Reintentar';
