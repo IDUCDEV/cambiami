@@ -93,6 +93,42 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiami'**
+  String get appTitle;
+
+  /// No description provided for @tabCalculator.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculadora'**
+  String get tabCalculator;
+
+  /// No description provided for @tabRates.
+  ///
+  /// In es, this message translates to:
+  /// **'Tasas'**
+  String get tabRates;
+
+  /// No description provided for @tabSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuraciones'**
+  String get tabSettings;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

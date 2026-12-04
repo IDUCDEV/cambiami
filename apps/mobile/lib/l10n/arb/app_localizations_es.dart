@@ -8,4 +8,22 @@ import 'app_localizations.dart';
 /// The translations for Spanish Castilian (`es`).
 class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Cambiami';
+
+  @override
+  String get tabCalculator => 'Calculadora';
+
+  @override
+  String get tabRates => 'Tasas';
+
+  @override
+  String get tabSettings => 'Configuraciones';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get cancel => 'Cancelar';
 }

@@ -1,4 +1,10 @@
 {
   "@@locale": "es",
-  "@@last_modified": "2026-12-04T00:00:00+00:00"
+  "@@last_modified": "2026-12-04T00:00:00+00:00",
+  "appTitle": "Cambiami",
+  "tabCalculator": "Calculadora",
+  "tabRates": "Tasas",
+  "tabSettings": "Configuraciones",
+  "retry": "Reintentar",
+  "cancel": "Cancelar"
 }
