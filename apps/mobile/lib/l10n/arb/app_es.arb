@@ -5,6 +5,10 @@
   "tabCalculator": "Calculadora",
   "tabRates": "Tasas",
   "tabSettings": "Configuración",
+  "informationTitle": "Información",
+  "splashAppName": "cambiami",
+  "splashTagline": "La tasa, clara y al día.",
+  "splashVersion": "v1.0",
   "retry": "Reintentar",
   "cancel": "Cancelar"
 }

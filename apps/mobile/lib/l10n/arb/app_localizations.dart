@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -117,6 +118,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Configuración'**
   String get tabSettings;
+
+  /// No description provided for @informationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Información'**
+  String get informationTitle;
+
+  /// No description provided for @splashAppName.
+  ///
+  /// In es, this message translates to:
+  /// **'cambiami'**
+  String get splashAppName;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'La tasa, clara y al día.'**
+  String get splashTagline;
+
+  /// No description provided for @splashVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'v1.0 · TasaVE C.A.'**
+  String get splashVersion;
 
   /// No description provided for @retry.
   ///

@@ -5,15 +5,28 @@ import 'package:cambiami/core/router/pages/calculator_page.dart';
 import 'package:cambiami/core/router/pages/information_page.dart';
 import 'package:cambiami/core/router/pages/rates_page.dart';
 import 'package:cambiami/core/router/pages/settings_page.dart';
+import 'package:cambiami/l10n/arb/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+const List<LocalizationsDelegate<dynamic>> _delegates =
+    <LocalizationsDelegate<dynamic>>[
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ];
 
 void main() {
   /// Monta la app con un router nuevo y espera a que termine la navegación.
   Future<GoRouter> pumpApp(WidgetTester tester) async {
     final router = createAppRouter();
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: _delegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
     await tester.pumpAndSettle();
     return router;
   }
@@ -23,7 +36,13 @@ void main() {
     final router = createAppRouter();
 
     // Act: montar la app con ese router.
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: _delegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Assert: la rama inicial es la calculadora.

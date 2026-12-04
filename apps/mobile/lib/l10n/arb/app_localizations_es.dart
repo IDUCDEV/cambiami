@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 
@@ -20,6 +22,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tabSettings => 'Configuración';
+
+  @override
+  String get informationTitle => 'Información';
+
+  @override
+  String get splashAppName => 'cambiami';
+
+  @override
+  String get splashTagline => 'La tasa, clara y al día.';
+
+  @override
+  String get splashVersion => 'v1.0 · TasaVE C.A.';
 
   @override
   String get retry => 'Reintentar';

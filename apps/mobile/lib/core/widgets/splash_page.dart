@@ -1,5 +1,6 @@
 import 'package:cambiami/core/theme/app_colors.dart';
 import 'package:cambiami/core/theme/app_typography.dart';
+import 'package:cambiami/l10n/arb/app_localizations.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,7 @@ class SplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.bgInverse,
       body: Center(
@@ -29,19 +31,19 @@ class SplashPage extends StatelessWidget {
             Image.asset('assets/emblems/emblem.png', width: 160, height: 160),
             const SizedBox(height: 24),
             Text(
-              'cambiami',
+              l10n.splashAppName,
               style: AppTypography.h1.copyWith(color: AppColors.textOnInverse),
             ),
             const SizedBox(height: 8),
             Text(
-              'La tasa, clara y al día.',
+              l10n.splashTagline,
               style: AppTypography.body.copyWith(
                 color: AppColors.textOnInverseSoft,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'v1.0 · TasaVE C.A.',
+              l10n.splashVersion,
               style: AppTypography.body.copyWith(
                 color: AppColors.textOnInverseSoft,
               ),

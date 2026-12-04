@@ -1,8 +1,15 @@
 import 'package:cambiami/core/theme/app_colors.dart';
 import 'package:cambiami/core/theme/app_spacing.dart';
 import 'package:cambiami/core/widgets/app_tab_bar.dart';
+import 'package:cambiami/l10n/arb/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+const List<LocalizationsDelegate<dynamic>> _delegates =
+    <LocalizationsDelegate<dynamic>>[
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ];
 
 void main() {
   group('AppTabBar comportamiento', () {
@@ -11,6 +18,8 @@ void main() {
       int? emitido;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AppTabBar(
             key: const Key('app_tab_bar'),
             currentIndex: 0,
@@ -34,6 +43,8 @@ void main() {
       int? emitido;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AppTabBar(
             key: const Key('app_tab_bar'),
             currentIndex: 1,
@@ -57,6 +68,8 @@ void main() {
       int? emitido;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AppTabBar(
             key: const Key('app_tab_bar'),
             currentIndex: 0,
@@ -79,6 +92,8 @@ void main() {
       // Arrange: bomba la barra con índice 1 (Tasas activo).
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AppTabBar(
             key: const Key('app_tab_bar'),
             currentIndex: 1,
@@ -128,6 +143,8 @@ void main() {
       // Arrange: bomba la barra con índice 0 (Calculadora activa).
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AppTabBar(
             key: const Key('app_tab_bar'),
             currentIndex: 0,
@@ -162,6 +179,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: _delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Align(
             alignment: Alignment.bottomCenter,
             child: AppTabBar(

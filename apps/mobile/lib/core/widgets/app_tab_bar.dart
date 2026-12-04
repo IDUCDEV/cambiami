@@ -3,6 +3,7 @@ import 'package:cambiami/core/theme/app_radius.dart';
 import 'package:cambiami/core/theme/app_spacing.dart';
 import 'package:cambiami/core/theme/app_theme.dart';
 import 'package:cambiami/core/theme/app_typography.dart';
+import 'package:cambiami/l10n/arb/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +30,7 @@ class AppTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     // Alto total 88 = 16 de overhang del FAB + 72 de barra visible.
     // Ancho del canvas de referencia del golden: 390.
     return SizedBox(
@@ -69,7 +71,7 @@ class AppTabBar extends StatelessWidget {
                           key: const Key('tab_tasas'),
                           index: 1,
                           icon: LucideIcons.trendingUp,
-                          label: 'Tasas',
+                          label: l10n.tabRates,
                           isActive: currentIndex == 1,
                         ),
                         // Zona centro: espacio reservado 72 × 66.
@@ -81,7 +83,7 @@ class AppTabBar extends StatelessWidget {
                           key: const Key('tab_configuracion'),
                           index: 2,
                           icon: LucideIcons.settings,
-                          label: 'Configuración',
+                          label: l10n.tabSettings,
                           isActive: currentIndex == 2,
                         ),
                       ],
@@ -98,6 +100,7 @@ class AppTabBar extends StatelessWidget {
               child: _fabConLabel(
                 key: const Key('fab_calculadora_stack'),
                 index: 0,
+                label: l10n.tabCalculator,
                 isActive: currentIndex == 0,
               ),
             ),
@@ -160,6 +163,7 @@ class AppTabBar extends StatelessWidget {
     required Key key,
     required bool isActive,
     required int index,
+    required String label,
   }) {
     return SizedBox(
       key: key,
@@ -200,7 +204,7 @@ class AppTabBar extends StatelessWidget {
             Positioned(
               top: AppSpacing.fabOverhang + AppSpacing.fabSize, // 76
               child: Text(
-                'Calculadora',
+                label,
                 style: AppTypography.micro.copyWith(
                   fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
                   color: isActive

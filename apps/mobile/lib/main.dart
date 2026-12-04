@@ -18,6 +18,15 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  /// Delegados alineados con `material_ui`: los globales de
+  /// `flutter_localizations` implementan otros tipos y dejan el locale `es`
+  /// sin Material/Cupertino localizations.
+  static const List<LocalizationsDelegate<dynamic>> _delegates =
+      <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
   bool _ready = false;
   late GoRouter _router;
 
@@ -41,15 +50,19 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Directionality(
+      return Directionality(
         textDirection: TextDirection.ltr,
-        child: SplashPage(),
+        child: Localizations(
+          locale: AppLocalizations.supportedLocales.first,
+          delegates: _delegates,
+          child: const SplashPage(),
+        ),
       );
     }
     return MaterialApp.router(
       routerConfig: _router,
-      title: 'Cambiami',
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      localizationsDelegates: _delegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         fontFamily: 'Nunito',

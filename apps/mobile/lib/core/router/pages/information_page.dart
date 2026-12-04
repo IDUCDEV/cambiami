@@ -1,3 +1,4 @@
+import 'package:cambiami/l10n/arb/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Página temporal solo para el reto 4.2.
@@ -11,9 +12,9 @@ class InformationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       key: pageKey,
-      body: Center(child: Text('Información')),
+      body: Center(child: Text(AppLocalizations.of(context)!.informationTitle)),
     );
   }
 }
