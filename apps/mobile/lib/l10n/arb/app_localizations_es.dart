@@ -19,7 +19,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabRates => 'Tasas';
 
   @override
-  String get tabSettings => 'Configuraciones';
+  String get tabSettings => 'Configuración';
 
   @override
   String get retry => 'Reintentar';

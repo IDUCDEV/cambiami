@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabSettings.
   ///
   /// In es, this message translates to:
-  /// **'Configuraciones'**
+  /// **'Configuración'**
   String get tabSettings;
 
   /// No description provided for @retry.
