@@ -26,17 +26,11 @@ class SplashPage extends StatelessWidget {
           children: [
             // Emblema glossy a 160 px. Solo vive en el splash; nunca se usa
             // como icono de app ni a menos de 160 px (§3.3, DESIGN_SYSTEM.md).
-            Image.asset(
-              'assets/emblems/emblem.png',
-              width: 160,
-              height: 160,
-            ),
+            Image.asset('assets/emblems/emblem.png', width: 160, height: 160),
             const SizedBox(height: 24),
             Text(
               'cambiami',
-              style: AppTypography.h1.copyWith(
-                color: AppColors.textOnInverse,
-              ),
+              style: AppTypography.h1.copyWith(color: AppColors.textOnInverse),
             ),
             const SizedBox(height: 8),
             Text(
