@@ -16,6 +16,9 @@ tasa manual. No toca el backend ni la conversión.
 - `RatesRemoteDataSource` sobre PostgREST (`rates_latest`) y
   `RatesLocalDataSource` sobre `shared_preferences` (`cambiami.rates.v1`,
   `cambiami.selected_rate.v1`, `cambiami.custom_rate.v1`).
+- `NetworkInfo` en `core/network/` con adapter de
+  `internet_connection_checker_plus` (ADR 0008): evita la petición remota sin
+  conectividad y permite refrescar al reconectar.
 - Repositorio con seis operaciones: cache, red, observación de la selección,
   selección, guardar y borrar Mi tasa.
 - `RatesCubit`, `SelectionCubit` y `CustomRateCubit` con sus estados.
@@ -43,6 +46,8 @@ colisionan porque el spec del backend no usa IDs y acá se numeran como
 ## Impact
 
 - `apps/mobile/lib/core/domain/entities/{rate,selected_rate}.dart`.
+- `apps/mobile/lib/core/network/{network_info,network_info_impl}.dart`.
+- `apps/mobile/pubspec.yaml` (`internet_connection_checker_plus`).
 - `apps/mobile/lib/features/rates/{data,domain,presentation}/`.
 - `apps/mobile/lib/core/di/service_locator.dart` (registro de datasources,
   repositorio, usecases y cubits).

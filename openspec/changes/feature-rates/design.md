@@ -18,6 +18,8 @@ componentes y copy. Este change no redefine nada de eso: lo implementa.
 - Selección persistente que llega a la calculadora sin imports cruzados.
 - Mi tasa manual, local y fuera del catálogo.
 - Estados de carga, vacío y error dibujados, no improvisados.
+- Detección de conectividad sin acoplar la feature al plugin, con refresco al
+  reconectar.
 - Cache tolerante a datos corruptos y a filas inválidas.
 
 **Non-Goals:**
@@ -35,6 +37,8 @@ componentes y copy. Este change no redefine nada de eso: lo implementa.
 | Modelo `RateModel` | data | `features/rates/data/models/rate_model.dart` | REQ-CAT-001, REQ-CAT-007 |
 | DataSource remoto | data | `features/rates/data/datasources/rates_remote_data_source.dart` | REQ-CAT-001 |
 | DataSource local | data | `features/rates/data/datasources/rates_local_data_source.dart` | REQ-CAT-001, REQ-CAT-005, REQ-CAT-006, REQ-CAT-007 |
+| `NetworkInfo` | core (infra) | `core/network/network_info.dart` | REQ-CAT-001 |
+| Adapter de conectividad | core (infra) | `core/network/network_info_impl.dart` | REQ-CAT-001 |
 | Contrato de repositorio | domain | `features/rates/domain/repositories/rates_repository.dart` | REQ-CAT-001…007 |
 | Implementación de contrato | data | `features/rates/data/repositories/rates_repository_impl.dart` | REQ-CAT-001…007 |
 | `GetCachedRates` | domain | `features/rates/domain/usecases/get_cached_rates.dart` | REQ-CAT-001 |
@@ -72,6 +76,14 @@ abstract class RatesRepository {
   Future<Either<Failure, Unit>> selectRate(SelectedRate rate);
   Future<Either<Failure, Unit>> saveCustomRate(double value);
   Future<Either<Failure, Unit>> clearCustomRate();
+}
+```
+
+```dart
+// core/network/network_info.dart
+abstract class NetworkInfo {
+  Future<bool> get hasInternetAccess;
+  Stream<bool> get onStatusChange;
 }
 ```
 
@@ -234,6 +246,15 @@ final class CustomRate extends SelectedRate {
 - **D11 — `RatesEmpty` tiene copy propio.** Una vista con cero filas muestra
   `No hay tasas publicadas.` con `Reintentar`; no se reutiliza el texto de error
   porque la consulta sí funcionó.
+- **D12 — Conectividad activa detrás de `NetworkInfo`.** `RatesRepositoryImpl`
+  recibe un contrato `NetworkInfo` (`hasInternetAccess` y `onStatusChange`) y no
+  importa el paquete de conectividad. Si no hay internet, evita la petición
+  remota y devuelve `NetworkFailure`; si hay internet pero la petición falla, se
+  mantiene el fallback actual a cache. `RatesCubit` escucha `onStatusChange` y
+  ejecuta `refresh()` una sola vez al pasar de desconectado a conectado; cancela
+  la suscripción en `close()`. El paquete
+  `internet_connection_checker_plus` vive solo en el adapter de `core/network/`
+  (ADR 0008): `domain` no lo conoce y los tests usan un fake del contrato.
 
 ## Backend Supabase
 
@@ -253,10 +274,14 @@ final class CustomRate extends SelectedRate {
 ```
 TasasPage ──► RatesCubit.load()
                  ├─ GetCachedRates ──► RatesRepository ──► RatesLocalDataSource ──► SharedPreferencesWithCache
-                 └─ FetchLatestRates ─► RatesRepository ──► RatesRemoteDataSource ─► PostgREST /rates_latest
-                                                                  │
-                                                                  ├─ RateModel.fromJson ──► Rate
-                                                                  └─ RatesLocalDataSource.save() ──► cambiami.rates.v1
+                 └─ FetchLatestRates ─► RatesRepository ──► NetworkInfo.hasInternetAccess
+                                                                  ├─ false ──► NetworkFailure (cache visible, sinConexion)
+                                                                  └─ true  ──► RatesRemoteDataSource ─► PostgREST /rates_latest
+                                                                                 │
+                                                                                 ├─ RateModel.fromJson ──► Rate
+                                                                                 └─ RatesLocalDataSource.save() ──► cambiami.rates.v1
+
+NetworkInfo.onStatusChange ──► RatesCubit (solo en la transición desconectado ──► conectado) ──► refresh()
 
 CoinsSheet ──► SelectionCubit.select() ──► SelectRate ──► RatesRepository ──► cambiami.selected_rate.v1
                                                                   └─ StreamController.add(SelectedRate)
@@ -275,12 +300,15 @@ MiTasaSheet ──► CustomRateCubit.save() ──► SaveCustomRate | ClearCus
 | Cache con filas de una moneda retirada | Se muestran hasta el próximo refresco; no se borra por tiempo (sin TTL) |
 | Brecha negativa o división por cero | Si `oficial <= 0` no se dibuja la brecha; se cubre con test de widget |
 | `change_pct` nulo rompe la variación de la ficha | La variación se oculta si `changePct` es nulo |
+| El chequeo de conectividad retrasa el arranque esperando el ping | El catálogo se pinta desde cache antes de consultar red; `hasInternetAccess` solo precede al refresco |
+| El dispositivo reporta internet pero Supabase no responde | La conectividad no sustituye el manejo de `NetworkException`; el fallback a cache sigue siendo la fuente de verdad |
 
 ## Migration Plan
 
 1. Crear entidades de kernel y `RateModel` con sus tests de `fromJson`.
 2. Implementar datasources y repositorio; test con un doble en memoria de
-   `SharedPreferencesWithCache` y `http.Client` simulado.
+   `SharedPreferencesWithCache`, un `http.Client` simulado y un fake de
+   `NetworkInfo`.
 3. Implementar usecases y cubits; test de estados.
 4. Implementar página y sheets; golden test de la ficha y del sheet.
 5. Registrar en DI, cablear `AppShell` y verificar selección extremo a extremo.

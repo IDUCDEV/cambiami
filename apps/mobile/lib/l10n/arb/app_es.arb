@@ -1,0 +1,14 @@
+{
+  "@@locale": "es",
+  "@@last_modified": "2026-12-04T00:00:00+00:00",
+  "appTitle": "Cambiami",
+  "tabCalculator": "Calculadora",
+  "tabRates": "Tasas",
+  "tabSettings": "Configuración",
+  "informationTitle": "Información",
+  "splashAppName": "cambiami",
+  "splashTagline": "La tasa, clara y al día.",
+  "splashVersion": "v1.0 · TasaVE C.A.",
+  "retry": "Reintentar",
+  "cancel": "Cancelar"
+}

@@ -1,0 +1,6 @@
+arb-dir: lib/l10n/arb
+template-arb-file: app_es.arb
+output-localization-file: app_localizations.dart
+# gen-l10n aún importa los globales deprecados de flutter_localizations;
+# este proyecto usa material_ui y declara sus delegados en main.dart.
+header: "// ignore_for_file: deprecated_member_use"
