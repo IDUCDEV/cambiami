@@ -1,276 +1,801 @@
-# Pistas para definir a mano el change `repo-guardrails`
+# repo-guardrails · guía de práctica
 
-> Material de trabajo, no el change. El change lo escribís vos con OpenSpec.
-> Cuando termines, borrá este archivo: el change archivado es la fuente de verdad.
+> Esta guía reemplaza al material viejo de `REPO_GUARDRAILS_PISTAS.md`.
+> No es el change: es el cuaderno de trabajo para que **vos** escribas el change.
+> Al terminar, este archivo se borra y queda solamente el change archivado.
 
-## 0. Qué vas a practicar
+## Cómo usar esta guía
 
-- Crear un change con `openspec new change`.
-- Escribir `proposal.md`, `design.md` y `tasks.md` en orden de dependencia.
-- Decidir si el change lleva spec o `skip_specs`.
-- Validar con `openspec validate --strict`.
-- Aplicar por bloques y archivar.
+La guía está pensada para alguien nuevo en OpenSpec. Cada paso tiene tres partes:
 
-No es un change de producto: no toca `lib/`, no toca `supabase/migrations/`, no
-agrega pantallas. Es el cambio que hace que el repo se pueda construir y revisar
-sin depender de la memoria de una persona.
+1. **Qué hacer**: el comando o la decisión.
+2. **Qué va en cada parte**: las preguntas que tenés que responder.
+3. **Cómo verificar**: qué tiene que devolver el comando o qué tiene que verse en el archivo.
 
-## 1. Leé antes de escribir
+Regla de oro: no avances al paso siguiente hasta que la verificación del paso
+actual pase. Si algo falla, pegá el error y lo resolvemos antes de seguir.
 
-| Fuente | Para qué |
+Importante: **los artefactos los escribís vos**. Esta guía no trae el proposal,
+el design ni las tasks resueltas. Trae la estructura, las preguntas y los
+criterios de aceptación. Las únicas plantillas completas son esqueletos con
+marcadores para que sepas qué va en cada sección.
+
+Alcance de este change:
+
+- No toca `apps/mobile/lib/`.
+- No toca `supabase/migrations/`.
+- No agrega pantallas ni features de producto.
+- No agrega `fpdart` ni `core/common/usecase.dart`; eso pertenece a
+  `feature-rates`.
+
+---
+
+## 1. OpenSpec en cinco minutos
+
+OpenSpec organiza cada unidad de trabajo en una carpeta:
+
+```text
+openspec/changes/<id>/
+  .openspec.yaml
+  proposal.md
+  specs/<capability>/spec.md   (opcional si el change no cambia comportamiento)
+  design.md
+  tasks.md
+```
+
+| Artefacto | Responde | Cuándo se escribe |
+|---|---|---|
+| `proposal.md` | Por qué y qué cambia | Siempre |
+| `specs/<capability>/spec.md` | Qué comportamiento observable debe cumplirse | Si cambia el producto |
+| `design.md` | Cómo se implementa y por qué | Siempre |
+| `tasks.md` | Qué pasos concretos se hacen y cómo se verifican | Siempre |
+
+El orden de dependencia es:
+
+```text
+proposal -> specs (o skip_specs) -> design -> tasks
+```
+
+### Qué es una capability
+
+Una capability es un área durable de comportamiento del sistema, no una carpeta
+ni una pantalla. En este repo ya existen:
+
+- `app-shell`: arranque, navegación y armazón de la app.
+- `collector`: recolección de tasas.
+- `rates`: consulta y cache de tasas.
+
+Si el change altera cómo se comporta una capability, escribís una **spec delta**
+con requisitos en formato EARS. Si el change es solo tooling, documentación o
+refactor sin cambio observable, usás `skip_specs: true` y no inventás una
+capability.
+
+### Qué vas a practicar con este change
+
+- `openspec new change`
+- `openspec status`
+- `openspec instructions`
+- Escribir proposal, design y tasks en orden.
+- `openspec validate --strict`
+- Aplicar por bloques y marcar tareas.
+- `openspec archive`
+
+La práctica de EARS y escenarios queda para `feature-rates`, que sí es una
+capability real. Igual, en la sección 3 tenés la anatomía de una spec para
+leerla y entenderla.
+
+---
+
+## 2. Inventario real del repo
+
+Verificado el 2026-12-04. Esto es lo que existe y lo que falta; no lo inventes.
+
+| Área | Estado |
 |---|---|
-| `docs/GUIA_DE_CIMIENTO.md` §3.4 y §5.4 | Formato de change, EARS, tareas |
-| `docs/GUIA_DE_CIMIENTO.md` §3.6 y §5.6 | Etapa de guardrails, plantillas y trampas |
-| `openspec/changes/mobile-shell/` | Ejemplo real de proposal, spec, design y tasks |
-| `openspec/specs/rates/spec.md` y `collector/spec.md` | Nivel de detalle de una spec archivada |
-| `Makefile` | Targets que ya existen |
-| `.env.example` | Contrato de variables y secretos |
-| `apps/mobile/pubspec.yaml` | Stack y versiones reales |
-| `docs/adr/0001`, `0005`, `0006`, `0007` | Contratos que el CI debe respetar |
-| `docs/FEATURES.md` §11 | Definición de terminado por módulo |
+| `README.md` raíz | No existe |
+| `SECURITY.md` | No existe |
+| `CONTRIBUTING.md` | No existe |
+| `AGENTS.md` raíz | No existe |
+| `.editorconfig` | No existe |
+| `.gitattributes` | No existe |
+| `.github/` | No existe: ni workflows ni PR template |
+| `apps/mobile/Makefile` | No existe |
+| `.githooks/` | No existe; no hay hooks activos |
+| `openspec/config.yaml` | Existe, pero sin `context` ni `rules` |
+| `docs/BITACORA.md` | No existe |
+| `apps/mobile/README.md` | Sigue siendo el boilerplate de Flutter |
+| `.vscode/settings.json` | Trackeado, con ruta absoluta que rompe en otra máquina |
+| Specs canónicas | 3: `app-shell`, `collector`, `rates` |
+| pgTAP | 6 archivos: `000` a `005` |
+| Flutter / Dart | 3.50.0 / 3.14.0 |
+| Supabase CLI | 3.5.0 |
+| Docker | Disponible |
+| `genhtml` / `lcov` | Disponibles |
+| `gitleaks` | No instalado localmente |
 
-Regla de trabajo: del material de origen se toma el **contrato** (qué garantiza),
-no el **contenido** (qué proyecto asume). Si contradice un ADR, gana el ADR.
+### Correcciones al material viejo
 
-## 2. Decisión de entrada: ¿spec o `skip_specs`?
+1. **La rama de integración es `Develop`, no `main`.** El merge de
+   `mobile-shell` entró a `Develop`; `main` está atrás. El CI se dispara en PR y
+   push a `Develop`.
+2. **Ya existen `l10n.yaml` y la DI.** `make gen` y `make l10n` ahora sí
+   verifican algo.
+3. **`openspec context --json` no muestra el `context` del config.** Para
+   comprobar el contexto inyectado, mirá el JSON de
+   `openspec instructions proposal --change repo-guardrails --json`.
+4. **Hay 3 specs, no 2.**
+5. **La fecha del change es 2026-12-04.**
+6. **"No auth" es el ADR 0005**, no el 0003.
+7. **El bloque "falta esto en core" no pertenece a este change.** El `UseCase`
+   con `fpdart` va con `feature-rates`.
+8. **`.vscode/settings.json` hay que destrackearlo**, no solo ignorarlo.
+9. **`build_runner` se corre sin `--delete-conflicting-outputs`**, que ya no
+   existe.
+10. **`apps/mobile/README.md` también hay que reemplazarlo.**
+11. **El id del change es `repo-guardrails`.** La guía de OpenSpec sugiere verbos
+    (`add-...`), pero el repo ya usa nombres de área (`feature-rates`,
+    `mobile-shell`).
 
-OpenSpec 2.0 rechaza un change con cero deltas salvo que `.openspec.yaml`
-declare `skip_specs: true`. La guía de OpenSpec reserva esa salida para
-tooling, docs y refactors puros: cosas que no cambian comportamiento de
-producto.
+---
 
-Dos caminos válidos:
+## 3. Anatomía de cada artefacto
 
-**A. `skip_specs: true` (recomendado).** El change lleva `proposal.md`,
-`design.md` y `tasks.md`. Prácticas el flujo completo sin inventar una
-capability de producto. Los criterios de aceptación viven en las tareas.
+Esta sección es la más importante si querés aprender qué va en cada parte. Leela
+antes de escribir.
 
-**B. Capability `dev-workflow`.** Si querés practicar EARS y escenarios, creá
-`specs/dev-workflow/spec.md`. Es defendible: el workflow del repo es un
-comportamiento observable. Pero no es la lectura canónica de OpenSpec para
-tooling.
+### 3.1 `proposal.md`
 
-Inventario actual de specs:
+**Para qué sirve:** explicar el problema y el alcance antes de decidir cómo se
+implementa. No lleva código ni tareas.
 
-```bash
-openspec list --specs
-openspec show rates --type spec --json --no-scenarios
+**Secciones y preguntas guía:**
+
+| Sección | Qué respondés |
+|---|---|
+| Why | ¿Qué problema existe hoy? ¿Qué se rompe o se pierde si no hacemos nada? |
+| What Changes | ¿Qué archivos, comandos o contratos aparecen o cambian? |
+| Capabilities | ¿Cambia el comportamiento de producto? Si no, ¿por qué `skip_specs`? |
+| Impact | ¿Qué se toca y qué no se toca? ¿Qué consumidores se afectan? |
+| Non-goals | ¿Qué queda explícitamente afuera para que el PR no crezca? |
+| Riesgos y mitigación | ¿Qué puede salir mal y cómo lo acotás? |
+| Rollout | ¿Cómo se parte en PRs o bloques revisables? |
+
+**Esqueleto con marcadores:**
+
+```markdown
+# Change: <id>
+
+## Why
+
+<el problema en dos o tres frases, con la evidencia concreta>
+
+## What Changes
+
+- <archivo o contrato que aparece>
+- <comando o comportamiento que cambia>
+
+## Capabilities
+
+### New Capabilities
+
+<ninguna, o el nombre de la capability nueva>
+
+### Modified Capabilities
+
+<ninguna, o las capabilities que cambian>
+
+## Impact
+
+- <qué archivos se tocan>
+- <qué NO se toca>
+
+## Non-goals
+
+- <lo que queda afuera>
+
+## Riesgos y mitigación
+
+| Riesgo | Mitigación |
+|---|---|
+| <riesgo> | <mitigación> |
+
+## Rollout
+
+- PR 1: <alcance>
+- PR 2: <alcance>
 ```
 
-Hoy hay dos: `rates` y `collector`. No existe `dev-workflow`.
+**Criterio de aceptación:**
 
-## 3. Crear el change
+- Se entiende el problema sin leer el código.
+- El alcance y los non-goals no se contradicen.
+- No hay tareas ni decisiones de implementación disfrazadas de proposal.
 
-```bash
-cd "$(git rev-parse --show-toplevel)"
-openspec new change repo-guardrails
-openspec status --change repo-guardrails --json
+### 3.2 `specs/<capability>/spec.md`
+
+**Para qué sirve:** fijar el comportamiento observable. No describe archivos,
+clases ni YAML. Describe qué debe poder hacer el sistema y cómo se comprueba.
+
+**Cuándo se escribe:** solo si el change cambia el comportamiento de producto.
+En `repo-guardrails` no se escribe, porque el change es tooling. Esta sección
+queda como lección para `feature-rates`.
+
+**Anatomía de un requisito:**
+
+```markdown
+### Requirement: <nombre corto y estable>
+
+El sistema MUST <comportamiento observable>.
+
+#### Scenario: <situación concreta>
+
+- GIVEN <estado inicial>
+- WHEN <acción>
+- THEN <resultado observable>
+- AND <resultado adicional>
 ```
 
-`openspec new change` crea el directorio y `.openspec.yaml`. Si elegís A,
-agregá la marca:
+**Patrones EARS útiles:**
+
+| Patrón | Cuándo usarlo | Ejemplo |
+|---|---|---|
+| Ubicuo | Siempre se cumple | El sistema MUST mostrar montos con dos decimales. |
+| Basado en evento | Reacciona a algo | WHEN el usuario cambia la moneda, el sistema MUST recalcular. |
+| Basado en estado | Depende de una condición | WHILE no haya conexión, el sistema MUST mostrar la última tasa cacheada. |
+| Basado en opción | Hay una configuración | WHERE exista una tasa manual, el sistema MUST priorizarla. |
+| No deseado | Maneja errores | IF la respuesta falla, THEN el sistema MUST conservar la tasa anterior. |
+
+**Reglas:**
+
+- Un requisito = un comportamiento. No mezcles dos.
+- Cada requisito tiene al menos un escenario.
+- El escenario se escribe con GIVEN / WHEN / THEN (o WHEN / THEN si no hay
+  estado inicial).
+- No nombres archivos, clases, tablas ni funciones en el requisito.
+- Los IDs y nombres no se renombran después de publicados.
+
+**Criterio de aceptación:**
+
+- Se puede verificar sin abrir el código.
+- No hay detalles de implementación.
+- Los escenarios cubren el camino feliz y al menos un error.
+
+### 3.3 `design.md`
+
+**Para qué sirve:** fijar las decisiones técnicas, los contratos y los
+trade-offs. No lleva cuerpos de código.
+
+**Secciones y preguntas guía:**
+
+| Sección | Qué respondés |
+|---|---|
+| Context | ¿Qué estado del repo y del toolchain condiciona la decisión? |
+| Goals / Non-Goals | ¿Qué busca este diseño y qué no? |
+| Decisions | ¿Qué elegiste, qué alternativa descartaste y por qué? |
+| Contracts | ¿Qué comandos, workflows, formatos o interfaces quedan fijos? |
+| Risks / Trade-offs | ¿Qué se gana y qué se pierde con cada decisión? |
+| Open Questions | ¿Qué no se puede decidir todavía y quién o cuándo lo decide? |
+
+**Formato de una decisión:**
+
+```markdown
+### D<n> · <título>
+
+**Decisión:** <qué se hace>.
+
+**Alternativa:** <qué se descartó>.
+
+**Motivo:** <por qué>.
+
+**Consecuencia:** <qué queda condicionado>.
+```
+
+**Criterio de aceptación:**
+
+- Cada decisión tiene alternativa y motivo.
+- Los contratos son verificables: un comando, un archivo, un workflow.
+- No hay código pegado.
+- Las preguntas abiertas no bloquean la implementación.
+
+### 3.4 `tasks.md`
+
+**Para qué sirve:** convertir el diseño en pasos pequeños, ordenados y
+verificables. Es la lista que vas a ir marcando.
+
+**Formato:**
+
+```markdown
+- [ ] <n>.<m> <acción concreta> · Verificación: <comando o resultado>
+```
+
+**Reglas:**
+
+- Una tarea cabe en una sesión de trabajo.
+- Cada tarea trae su propia verificación.
+- No dejes los tests para el final.
+- Si una tarea depende de otra, el orden lo refleja.
+- Las tareas no son deseos: son acciones que se pueden terminar.
+
+**Ejemplo de formato (no es una tarea de este change):**
+
+```markdown
+- [ ] 1.1 Crear el archivo de configuración · Verificación: el comando de arranque lo lee sin error
+```
+
+**Criterio de aceptación:**
+
+- Todas tienen checkbox.
+- Todas tienen verificación.
+- Se entiende el orden sin leer el design.
+
+---
+
+## 4. Decisión de encuadre: `skip_specs`
+
+Para `repo-guardrails` usá `skip_specs: true`.
+
+Motivos:
+
+- Es un change de tooling: comandos, hooks, CI y documentación.
+- No cambia el comportamiento de la app.
+- OpenSpec 2.2 lo soporta y `validate --strict` lo acepta.
+- Evita inventar una capability `dev-workflow` que después hay que mantener.
+
+Si querés practicar EARS con este mismo change, la alternativa es crear
+`specs/dev-workflow/spec.md` y quitar `skip_specs`. No lo hagas ahora: la
+práctica de EARS va con `feature-rates`.
+
+Cómo se declara en `.openspec.yaml`:
 
 ```yaml
 schema: spec-driven
-created: 2026-11-18
+created: 2026-12-04
 skip_specs: true
+```
+
+---
+
+## 5. Paso a paso
+
+### Paso 0 · Preparar la rama
+
+Desde la raíz:
+
+```bash
+cd /home/iducdev/Escritorio/cambiami
+git switch Develop
+git pull --ff-only
+git status --short
+```
+
+`git status` debe estar limpio. Después:
+
+```bash
+git switch -c repo-guardrails
+```
+
+**Verificación:** `git branch --show-current` devuelve `repo-guardrails`.
+
+### Paso 1 · Crear el change
+
+```bash
+openspec new change repo-guardrails \
+  --description "Guardrails del repo: comandos, hooks, CI y contrato para agentes"
+```
+
+Abrí `openspec/changes/repo-guardrails/.openspec.yaml` y agregá `skip_specs`:
+
+```yaml
+schema: spec-driven
+created: 2026-12-04
+skip_specs: true
+```
+
+**Verificación:**
+
+```bash
+openspec status --change repo-guardrails --json
+```
+
+Esperado:
+
+- `proposal`: `ready`.
+- `specs`: `skipped`.
+- `design` y `tasks`: pendientes hasta que escribas el proposal.
+
+Si `specs` no aparece como `skipped`, revisá que `skip_specs` esté bien escrito
+y en el archivo correcto.
+
+### Paso 2 · Leer las instrucciones de OpenSpec
+
+No copies la plantilla literal. Leela como restricción.
+
+```bash
+openspec instructions proposal --change repo-guardrails --json
+```
+
+Si el JSON trae `context` o `rules`, leelos. No los pegues en `proposal.md`.
+Cuando termines el proposal, pedí las instrucciones del design:
+
+```bash
+openspec instructions design --change repo-guardrails --json
+```
+
+Y después las de tasks:
+
+```bash
+openspec instructions tasks --change repo-guardrails --json
+```
+
+**Verificación:** cada comando devuelve JSON con `instruction`, `template` y,
+si está configurado, `rules`.
+
+### Paso 3 · Escribir `proposal.md`
+
+Usá la anatomía de la sección 3.1. Respondé, como mínimo:
+
+- ¿Por qué el repo no puede sostener el gate de la etapa 6 hoy?
+- ¿Qué archivos y comandos aparecen?
+- ¿Por qué no hay capability nueva?
+- ¿Qué queda afuera?
+- ¿Cómo se parte en PRs?
+
+**Verificación:**
+
+```bash
+openspec status --change repo-guardrails --json
+```
+
+`design` debe pasar a `ready`.
+
+### Paso 4 · Specs
+
+No escribas spec. Con `skip_specs`, `openspec status` debe mostrar `specs` como
+`skipped`.
+
+**Verificación:** el estado sigue mostrando `skipped` y no hay carpeta `specs/`.
+
+### Paso 5 · Escribir `design.md`
+
+Usá la anatomía de la sección 3.3. Decisiones que este change tiene que tomar,
+como mínimo:
+
+| Tema | Pregunta que tenés que responder |
+|---|---|
+| Validación de commits | ¿Hook propio o commitlint/husky? ¿Por qué? |
+| Acciones de CI | ¿Tag ahora o SHA desde el día uno? |
+| Cobertura | ¿Artefacto sin umbral o umbral numérico? |
+| FVM | ¿Solo `pubspec.yaml` o `.fvmrc`? |
+| Flavors | ¿Ahora o después del package id? |
+| `check` vs `check-all` | ¿Qué corre cada uno y por qué? |
+| CD | ¿Automático o manual? |
+| Secretos | ¿Regex, gitleaks o ambos? |
+| DB en CI | ¿`supabase start` o compose propio? |
+| APK | ¿En cada PR o solo en `main`/dispatch? |
+| Dependabot | ¿Qué ecosistemas y cada cuánto? |
+| Código generado | ¿Versionado o generado solo en CI? |
+
+Cada una con alternativa, motivo y consecuencia. Fijá también los contratos:
+targets del `Makefile`, workflows y reglas duras.
+
+**Verificación:** `openspec status --change repo-guardrails --json` muestra
+`design` como `done`.
+
+### Paso 6 · Escribir `tasks.md`
+
+Agrupá en bloques. Una propuesta de bloques, no de tareas resueltas:
+
+1. **Agentes:** `AGENTS.md` y `openspec/config.yaml`.
+2. **Higiene:** `.editorconfig`, `.gitattributes`, `.gitignore`, `.vscode`,
+   README raíz, README de mobile, `SECURITY.md`, `CONTRIBUTING.md`,
+   `docs/BITACORA.md`.
+3. **Comandos:** `apps/mobile/Makefile`, `Makefile` raíz, cobertura, hooks.
+4. **Commits:** `.githooks/commit-msg`, `make commitlint`, documentación.
+5. **CI:** `mobile.yml`, `db.yml`, `security.yml`, Dependabot, PR template,
+   verificación de secretos.
+6. **Cierre:** `make check`, `make check-all`, revisión de la guía, bitácora,
+   validación, archivo.
+
+Para cada tarea escribí la acción y su verificación. Por ejemplo, no escribas
+"crear CI"; escribí qué workflow, qué comando corre y cómo sabés que quedó bien.
+
+**Verificación:** `openspec status --change repo-guardrails --json` muestra
+`tasks` como `done` o `ready`.
+
+### Paso 7 · Validar antes de implementar
+
+```bash
+openspec validate repo-guardrails --strict
+openspec show repo-guardrails
+openspec status --change repo-guardrails --json
+```
+
+Esperado:
+
+```text
+Change 'repo-guardrails' is valid
+```
+
+Errores típicos:
+
+| Error | Causa | Solución |
+|---|---|---|
+| Cero deltas | No hay spec y falta `skip_specs` | Agregar `skip_specs: true` al `.openspec.yaml` |
+| Tarea sin checkbox | Formato incorrecto | Usar `- [ ] X.Y ...` |
+| Artefacto faltante | No escribiste proposal, design o tasks | Completar el que falte |
+| Requirement sin escenario | Spec mal escrita | No aplica si usás `skip_specs` |
+
+---
+
+## 6. Roadmap de implementación
+
+Esta sección te dice **qué tiene que lograr** cada bloque y **cómo verificarlo**.
+El contenido de los archivos lo escribís vos. Si un bloque te trabaja, pedime el
+detalle y lo vemos juntos sin que yo escriba el change por vos.
+
+### Bloque 1 · Agentes
+
+**Entregables:** `AGENTS.md` y `openspec/config.yaml` con `context` y `rules`.
+
+`AGENTS.md` tiene que responder, sin abrir código:
+
+- Stack y versiones reales.
+- Comandos reales y cuál es el comando de verdad.
+- Estructura del repo.
+- Invariantes y prohibiciones.
+- Convenciones de tests, commits y documentación.
+- Flujo de OpenSpec.
+- Fuentes de verdad.
+- Verificación antes de terminar.
+
+`openspec/config.yaml` tiene que inyectar contexto y reglas por artefacto.
+
+**Verificación:**
+
+```bash
+openspec instructions proposal --change repo-guardrails --json
+```
+
+El JSON debe incluir el contexto y las reglas que escribiste.
+
+### Bloque 2 · Higiene
+
+**Entregables:**
+
+- `.editorconfig`: fin de línea, charset, indentación y tabulación de `Makefile`.
+- `.gitattributes`: texto con LF y binarios declarados.
+- `.gitignore`: entorno, Flutter, IDE, Android/iOS local y sistema operativo.
+- `.vscode/settings.json` destrackeado.
+- `README.md` raíz reproducible desde un clon limpio.
+- `apps/mobile/README.md` con arquitectura y comandos reales.
+- `SECURITY.md` con superficie de secretos y rotación.
+- `CONTRIBUTING.md` con ramas, commits, hooks, checks y OpenSpec.
+- `docs/BITACORA.md` con la plantilla de prueba de fuego.
+
+**Verificación:**
+
+```bash
+git ls-files .vscode
+git status --short
+```
+
+`git ls-files .vscode` no debe devolver nada. `git status` no debe mostrar
+`.env`, `coverage/`, `.idea/` ni `*.iml`.
+
+### Bloque 3 · Comandos
+
+**Entregables:** `apps/mobile/Makefile` y ampliación del `Makefile` raíz.
+
+Contrato mínimo de mobile:
+
+| Target | Qué hace |
+|---|---|
+| `install` | `flutter pub get` |
+| `gen` | `dart run build_runner build` |
+| `l10n` | `flutter gen-l10n` |
+| `format` | Escribe formato |
+| `format-check` | Verifica formato sin escribir |
+| `analyze` | `flutter analyze --fatal-warnings --fatal-infos` |
+| `test` | `flutter test --coverage` |
+| `coverage` | HTML con `genhtml` |
+| `check` | `format-check` + `analyze` + `test` |
+| `clean`, `run`, `run-linux`, `build-apk` | Comandos de Flutter |
+
+Contrato mínimo de la raíz:
+
+| Target | Qué hace |
+|---|---|
+| `doctor` | Verifica toolchain y versiones |
+| `check` | Delega en mobile |
+| `check-all` | `check` + `db-check` + `git-verify` |
+| `db-check` | `supabase start` + `db reset` + `test db` |
+| `git-verify` | `.env` trackeados, secretos y whitespace |
+| `git-history` | Historial completo + gitleaks si está |
+| `commitlint` | Valida el mensaje del último commit |
+| `hooks` | Activa `.githooks` |
+| `coverage` | Delega en mobile |
+| `mobile-*` | Delegados a `apps/mobile` |
+
+Reglas:
+
+- `check` no reescribe archivos.
+- `check-all` resetea la base local; documentalo.
+- `gen` no usa `--delete-conflicting-outputs`.
+- El CI llama a los mismos comandos, no a una copia.
+
+**Verificación:**
+
+```bash
+make help
+make doctor
+make check
+```
+
+### Bloque 4 · Commits
+
+**Entregables:** `.githooks/commit-msg`, `make commitlint` y el formato
+documentado en `CONTRIBUTING.md`.
+
+El hook valida:
+
+- Tipos permitidos.
+- Formato `tipo(scope): descripción`.
+- Header máximo 100 caracteres.
+- Merge, revert, fixup y squash permitidos sin validar.
+
+**Verificación:**
+
+```bash
+make hooks
+git config core.hooksPath
+printf 'mensaje invalido\n' > /tmp/msg-invalido
+.githooks/commit-msg /tmp/msg-invalido   # debe fallar
+printf 'chore: probar el hook\n' > /tmp/msg-valido
+.githooks/commit-msg /tmp/msg-valido      # debe pasar
+```
+
+### Bloque 5 · CI
+
+**Entregables:** tres workflows, Dependabot y PR template.
+
+| Workflow | Disparador | Qué corre |
+|---|---|---|
+| `mobile.yml` | PR y push a `Develop` | `make -C apps/mobile check` y artefacto `lcov.info` |
+| `db.yml` | PR y push a `Develop` | `make db-check` |
+| `security.yml` | PR, push a `Develop` y semanal | `make git-verify` y gitleaks |
+| `dependabot.yml` | Semanal | Pub en `/apps/mobile` y Actions en `/` |
+
+Reglas duras:
+
+- Ningún workflow usa secretos de Supabase.
+- Solo `GITHUB_TOKEN` con `permissions: contents: read`.
+- `security.yml` necesita `fetch-depth: 0`.
+- El APK no se construye en cada PR.
+- Dependabot ignora `build_runner` hasta que el analyzer permita la versión
+  nueva.
+
+**Verificación:**
+
+```bash
+grep -rn "secrets\." .github/workflows
+```
+
+Solo debe aparecer `secrets.GITHUB_TOKEN` si hace falta. Después, un PR real
+tiene que mostrar los tres workflows en verde.
+
+### Bloque 6 · Cierre
+
+1. `make check` verde.
+2. `make check-all` verde.
+3. PR real a `Develop` con los tres workflows verdes.
+4. Revisar que `docs/GUIA_DE_CIMIENTO.md` §3.6 y §5.6 coincidan con lo
+   implementado.
+5. Registrar la prueba de fuego en `docs/BITACORA.md`.
+6. `openspec validate repo-guardrails --strict`.
+7. `openspec archive repo-guardrails`.
+8. Borrar `openspec/changes/REPO_GUARDRAILS_PISTAS.md`.
+
+---
+
+## 7. Prueba de fuego
+
+La etapa 6 exige demostrar que cada capa detiene lo que debe detener.
+
+| Capa | Prueba | Resultado esperado |
+|---|---|---|
+| Hook | Mensaje inválido | Rechazado con el formato esperado |
+| Hook | Mensaje válido | Aceptado |
+| Make | Formato roto | `make check` falla en `format-check` |
+| Make | Warning de analyzer | `make check` falla en `analyze` |
+| Make | Test roto | `make check` falla en `test` |
+| Make | `make check-all` | Falla o pasa según DB y git |
+| CI mobile | PR con un test roto | `mobile.yml` en rojo |
+| CI db | PR con un pgTAP roto | `db.yml` en rojo |
+| CI security | PR con un `sb_secret_` falso de 20+ caracteres | `security.yml` en rojo |
+| Contrato | Pedirle a un agente nuevo que encuentre comandos y fuentes | Responde usando `AGENTS.md` |
+
+Registrá cada fila en `docs/BITACORA.md` con fecha, resultado real y evidencia.
+
+Limpieza después de la prueba:
+
+- Cerrá el PR de prueba sin mergear.
+- Revertí los cambios locales.
+- Rotá cualquier secreto real si alguna vez se usó uno de verdad.
+
+---
+
+## 8. Cierre y archivo
+
+Antes de archivar:
+
+```bash
+openspec validate repo-guardrails --strict
+openspec show repo-guardrails
+openspec status --change repo-guardrails --json
 ```
 
 Después:
 
 ```bash
-openspec status --change repo-guardrails --json
+openspec archive repo-guardrails
 ```
 
-La spec debe aparecer como `skipped`. Si no, `validate` va a rechazar el change
-por cero deltas.
+Con `skip_specs`, el archivo no sincroniza ninguna spec principal. El change se
+mueve a `openspec/changes/archive/2026-12-04-repo-guardrails/`.
 
-Para cada artefacto, pedí la plantilla y las reglas:
+Borrar el archivo de pistas:
 
 ```bash
-openspec instructions proposal --change repo-guardrails --json
-openspec instructions design   --change repo-guardrails --json
-openspec instructions tasks    --change repo-guardrails --json
+git rm openspec/changes/REPO_GUARDRAILS_PISTAS.md
 ```
 
-Orden de dependencia: `proposal` → (`specs`) → `design` → `tasks`. El JSON de
-`status` te dice cuál está `ready`. No copies el bloque `context` ni `rules` al
-archivo: son restricciones para vos.
+Commit y PR:
 
-## 4. Proposal: materia prima
+```bash
+git add -A
+git commit -m "docs(repo): agregar guardrails de verificacion y CI"
+git push -u origin repo-guardrails
+```
 
-### Why
+Abrí el PR contra `Develop`.
 
-El repo no tiene puerta de entrada (`README.md`), no tiene un comando único de
-verificación, no tiene CI, no tiene gate de commits y no tiene contrato para
-agentes. La guía §3.6 exige `make check` verde en CI como gate de la etapa 6 y
-hoy el repo no tiene CI.
+---
 
-### What Changes
+## 9. Chuleta de comandos
 
-- Raíz: `README.md`, `.editorconfig`, `.gitattributes`, `.gitignore`,
-  `SECURITY.md`, `CONTRIBUTING.md`, `docs/BITACORA.md`.
-- Comandos: `apps/mobile/Makefile` y ampliación del `Makefile` raíz con
-  `doctor`, `check`, `check-all`, `db-check`, `git-verify`, `git-history` y
-  delegados `mobile-*`.
-- Commits: hook `commit-msg` + `make commitlint` + regla documentada.
-- CI: `.github/workflows/mobile.yml`, `db.yml`, `security.yml` y
-  `.github/dependabot.yml`.
-- Cobertura: `flutter test --coverage`, artefacto `lcov.info` y resumen en el
-  log. Umbral numérico diferido.
-- Agentes: `AGENTS.md` raíz y `openspec/config.yaml` con contexto y reglas.
+### OpenSpec
 
-### Non-goals
+```bash
+openspec new change repo-guardrails
+openspec status --change repo-guardrails --json
+openspec instructions proposal --change repo-guardrails --json
+openspec instructions design --change repo-guardrails --json
+openspec instructions tasks --change repo-guardrails --json
+openspec validate repo-guardrails --strict
+openspec show repo-guardrails
+openspec archive repo-guardrails
+openspec list
+openspec list --specs
+```
 
-- `apps/web`, auth, `rpc-publicas`, `storage`.
-- CD o deploy automático: el despliegue sigue siendo el runbook manual de
-  `docs/SUPABASE_REMOTO.md`.
-- Flavors y firma de release.
-- Commitlint/commitizen si elegís el hook propio.
-- Umbral numérico de cobertura.
-- Archify.
-- Cambios de código de la app o del esquema.
+### Make
 
-### Capabilities
+```bash
+make help
+make doctor
+make check
+make check-all
+make db-check
+make git-verify
+make git-history
+make commitlint
+make hooks
+make coverage
+make mobile-run-linux
+make mobile-build-apk
+```
 
-- Si A: ninguna, más `skip_specs: true`.
-- Si B: `dev-workflow` (nueva).
-
-### Impact
-
-- Archivos raíz, `.github/`, `Makefile`, `apps/mobile/Makefile`,
-  `apps/mobile/README.md`, `docs/GUIA_DE_CIMIENTO.md`, `docs/BITACORA.md` y
-  `openspec/config.yaml`.
-- No toca `lib/`, `supabase/migrations/` ni `pubspec.yaml` (salvo alguna dev
-  dependency si hiciera falta).
-
-### Riesgos y mitigación
-
-| Riesgo | Mitigación |
-|---|---|
-| CI rojo por trabajo a medias en la rama de `mobile-shell` | CI en PR y `main`; no en cada push de rama |
-| Minutos de Actions | Repo público: gratis; build APK solo en `main` o `workflow_dispatch` |
-| Acciones por tag | `permissions: contents: read` + Dependabot; SHA antes de cualquier deploy |
-| Secreto en el historial | Regex de secreto real, no la palabra `sb_secret_` |
-| Deriva entre Makefile y CI | Un solo contrato de comandos; el CI llama a `make` |
-
-### Rollout
-
-- PR 1: higiene, comandos y `AGENTS.md`.
-- PR 2: commits, CI y cobertura.
-- PR 3: cierre, verificación y nota en la guía.
-
-## 5. Design: decisiones que tenés que tomar
-
-| Decisión | Opciones | Recomendación | Por qué |
-|---|---|---|---|
-| Commits | Hook propio vs commitlint + husky + commitizen | Hook propio | Evita `package.json` y `node_modules` en un repo Flutter/Supabase |
-| Acciones | Tag (`@v4`) vs SHA completo | Tag ahora | No hay secretos en CI; `contents: read` acota el daño |
-| Cobertura | Artefacto vs umbral | Artefacto ahora | Con dos tests, un umbral es decorativo |
-| FVM | `.fvmrc` vs solo `environment.flutter` | Solo `pubspec` | El `pub get` ya falla con un SDK viejo |
-| Flavors | Ahora vs después del package id | Después | Tocan `applicationId` y esquemas de iOS |
-| `make check` | Solo mobile vs mobile + DB | `check` mobile; `check-all` suma DB | El comando rápido no depende de Docker |
-| CD | Automático vs manual | Manual | El despliegue remoto está documentado, no ejecutado |
-| Scan de secretos | `git log` + gitleaks | Los dos | El historial es el riesgo real; gitleaks cubre el working tree |
-| DB en CI | `supabase start` vs compose propio | `supabase start` | No hay compose propio; el CLI ya resuelve el stack |
-| Build APK en CI | Cada PR vs `main`/dispatch | `main`/dispatch | Feedback rápido en PR; empaquetado donde importa |
-| Dependabot | Pub + Actions (+ npm) | Pub + Actions | No hay app Node si elegís hook propio |
-| `build_runner` | Actualizar vs ignorar | Ignorar hasta que el analyzer lo permita | 2.17.1 no es resoluble hoy |
-
-Contratos que el design debe fijar:
-
-- Targets: `make check`, `make check-all`, `make doctor`, `make git-verify`,
-  `make git-history`, `make coverage`.
-- Workflows: `mobile.yml`, `db.yml`, `security.yml`.
-- Regla dura: **el CI no usa secretos de Supabase**.
-- `AGENTS.md` es la fuente para agentes; `openspec/config.yaml` es el contexto
-  que OpenSpec inyecta en cada artefacto.
-
-Riesgos y trade-offs:
-
-- Un workflow monolítico es más fácil de escribir y más difícil de leer.
-- Un `make check` que incluye DB es más honesto y más lento.
-- Un umbral de cobertura bajo se convierte en un número que nadie mira.
-
-Open questions que pueden esperar:
-
-- `applicationId` definitivo (no bloquea este change).
-- Base de lints (`very_good_analysis` vs `flutter_lints`): afecta
-  `--fatal-infos`.
-- `l10n.yaml`: afecta el paso `gen-l10n`.
-- Umbral de cobertura: se decide después del kernel.
-
-## 6. Tasks: cómo cortarlas
-
-Formato: `- [ ] X.Y Descripción · R-xx · Verificación: comando`.
-Cada tarea, una sesión. Cada grupo lleva su verificación; no dejes los tests
-para un grupo final.
-
-### Bloque 1 · Agentes
-
-- [ ] 1.1 Escribir `AGENTS.md` con stack, comandos, convenciones, límites y
-  fuentes de verdad. Verificación: un agente nuevo puede responder dónde vive
-  cada regla sin abrir el código.
-- [ ] 1.2 Llenar `openspec/config.yaml` con `context` y `rules`.
-  Verificación: `openspec context --json` devuelve el contexto.
-
-### Bloque 2 · Higiene
-
-- [ ] 2.1 `.editorconfig`, `.gitattributes`, `.gitignore`.
-  Verificación: `git status` no muestra `.env`, `coverage/`, `.idea/` ni
-  `*.iml`.
-- [ ] 2.2 `README.md` raíz. Verificación: seguir el arranque desde un clon
-  limpio, sin pasos mentales.
-- [ ] 2.3 `SECURITY.md` y `CONTRIBUTING.md`. Verificación: la superficie de
-  secretos y el flujo de PR están escritos.
-
-### Bloque 3 · Comandos
-
-- [ ] 3.1 `apps/mobile/Makefile` con `install`, `gen`, `l10n`, `analyze`,
-  `format`, `test`, `coverage`, `check`, `clean`, `run`, `run-linux`,
-  `build-apk`. Verificación: `make -C apps/mobile check`.
-- [ ] 3.2 `Makefile` raíz con `doctor`, `check`, `check-all`, `db-check`,
-  `git-verify`, `git-history` y delegados. Verificación: `make help` y
-  `make check`.
-- [ ] 3.3 `make coverage` con `genhtml` (ya está instalado).
-  Verificación: `coverage/html/index.html` existe.
-
-### Bloque 4 · Commits
-
-- [ ] 4.1 Hook `commit-msg` con la lista de tipos del prompt y header máximo
-  100. Verificación: un mensaje inválido se rechaza; uno válido pasa.
-- [ ] 4.2 `make commitlint` para validar el último mensaje.
-  Verificación: `make commitlint` sobre el HEAD actual.
-- [ ] 4.3 Documentar el formato en `CONTRIBUTING.md`.
-  Verificación: el ejemplo del doc pasa el hook.
-
-### Bloque 5 · CI
-
-- [ ] 5.1 `mobile.yml`: `pub get`, `analyze --fatal-warnings --fatal-infos`,
-  `dart format --set-exit-if-changed`, `test --coverage`, artefacto y resumen
-  `lcov`. Verificación: workflow verde en un PR.
-- [ ] 5.2 `db.yml`: `make db-check` (levanta Supabase, resetea y corre pgTAP).
-  Verificación: los 6 archivos pgTAP pasan en el runner.
-- [ ] 5.3 `security.yml`: `permissions: contents: read`, regex de secreto real,
-  `.env` trackeados, gitleaks. Verificación: workflow verde y una prueba con un
-  secreto falso que lo ponga en rojo.
-- [ ] 5.4 `dependabot.yml`: `pub` y `github-actions`, semanal.
-  Verificación: Dependabot abre un PR de prueba.
-- [ ] 5.5 Verificar que ningún workflow usa secretos de Supabase.
-  Verificación: `grep -r "secrets\." .github/workflows` solo muestra
-  `GITHUB_TOKEN`.
-
-### Bloque 6 · Cierre
-
-- [ ] 6.1 `make check` y `make check-all` verdes.
-- [ ] 6.2 CI verde en un PR real.
-- [ ] 6.3 Verificar que `docs/GUIA_DE_CIMIENTO.md` §3.6 y §5.6 coincidan con lo
-  implementado. Verificación: cada comando de la guía existe en el `Makefile`.
-- [ ] 6.4 Crear `docs/BITACORA.md` y registrar la prueba de fuego por capa.
-  Verificación: una fila por capa con el resultado real.
-- [ ] 6.5 `openspec validate repo-guardrails --strict` y archivar.
-
-Comandos de verificación que podés usar tal cual:
+### Verificación manual
 
 ```bash
 cd apps/mobile
@@ -283,134 +808,69 @@ make check
 make check-all
 git ls-files | grep -E '(^|/)\.env$'
 git log -p --all | grep -oE 'sb_secret_[A-Za-z0-9_-]{20,}'
+grep -rn "secrets\." .github/workflows
 ```
 
-## 7. Si elegís la capability `dev-workflow`
+---
 
-Requisitos posibles, en EARS. Escribí el texto final vos; esto es la intención.
+## 10. Checklist final
 
-| ID | Patrón | Intención |
-|---|---|---|
-| R-01 | Ubicuo | `make check` verifica formato, análisis y tests de mobile, y falla con código distinto de cero |
-| R-02 | Por evento | Un PR o un push a `main` ejecuta los gates sin secretos de Supabase |
-| R-03 | No deseado | Si el historial tiene una clave `sb_secret_` real o un `.env` trackeado, el workflow de seguridad falla |
-| R-04 | Por evento | Un commit que no sigue Conventional Commits se rechaza con el formato esperado |
-| R-05 | Ubicuo | `AGENTS.md` permite a un agente nuevo encontrar stack, comandos, convenciones, límites y fuentes de verdad |
-| R-06 | Por evento | Cada ejecución de tests de mobile publica `lcov.info` como artefacto |
-| R-07 | No deseado | Si aparece una dependencia o símbolo de autenticación en `apps/mobile/lib`, el CI falla (ADR 0003) |
-
-Para cada uno, un escenario `Given / When / Then` con resultado observable.
-No metas nombres de archivo, YAML ni clases en el requirement: eso es design.
-
-## 8. Validar antes de implementar
-
-```bash
-openspec validate repo-guardrails --strict
-openspec show repo-guardrails
-openspec status --change repo-guardrails
-```
-
-## falta esto en core
-
-```dart
-import 'package:equatable/equatable.dart';
-import 'package:fpdart/fpdart.dart';
-import 'package:mobile/core/error/failures.dart';
-
-abstract class UseCase<Type, Params> {
-  Future<Either<Failure, Type>> call(Params params);
-}
-
-class NoParams extends Equatable {
-  const NoParams();
-
-  @override
-  List<Object?> get props => [];
-}
-```
-
-Checklist:
-
-- [ ] El proposal tiene non-goals.
-- [ ] Cada tarea tiene verificación.
-- [ ] Cada decisión del design tiene alternativa y motivo.
-- [ ] El design no tiene cuerpos de código.
-- [ ] Si hay spec: cada requirement tiene ID, patrón EARS y escenario.
-- [ ] Si hay spec: cada requirement mapea a una tarea y un test.
-- [ ] Si no hay spec: `skip_specs: true` está en `.openspec.yaml`.
-
-Errores de validación típicos:
-
-- Cero deltas sin `skip_specs`.
-- Requirement sin escenario.
-- Tarea sin checkbox o sin verificación.
-- Spec en una ruta que no coincide con la capability del proposal.
-
-## 9. Aplicar y archivar
-
-```bash
-# después de implementar y marcar tareas
-openspec validate repo-guardrails --strict
-openspec archive repo-guardrails
-```
-
-Con `skip_specs`, el archivo no sincroniza ninguna spec principal. Con
-`dev-workflow`, el archive mueve los requisitos a `openspec/specs/dev-workflow/`.
-
-## 10. Trampas específicas de este repo
-
-| Trampa | Qué pasa | Qué hacer |
-|---|---|---|
-| `sb_secret_reemplazar` en el historial | El grep naive del prompt falla en el commit `b5ff35e` | Buscar `sb_secret_[A-Za-z0-9_-]{20,}` |
-| Repo público | gitleaks-action funciona sin licencia; el pinning importa más | `permissions: contents: read`; SHA antes de deploy |
-| Flutter 3.50 / Dart 3.14 | `package:flutter/material.dart` está deprecado | Usar `package:material_ui/material_ui.dart` |
-| Sin emulador Android | `flutter run` no tiene dispositivo Android | `flutter build apk` para empaquetar; `flutter run -d linux` para iterar |
-| `build_runner` 2.16.1 | 2.17.1 no es resoluble por el analyzer | No lo fuerces; ignorá ese PR de Dependabot |
-| Formatter nuevo de Dart | `dart format` puede reescribir todo | Corré `dart format lib test` una vez antes de activar el gate |
-| Sin `l10n.yaml` ni DI todavía | `gen-l10n` y `build_runner` no verifican nada | Agregá esos pasos cuando existan; no antes |
-| `.vscode/settings.json` con ruta absoluta | Rompe en otra máquina | Ignorar `.vscode/` |
-| No hay CD | Prometer deploy automático sería falso | El deploy sigue en `docs/SUPABASE_REMOTO.md` |
-
-## 11. Criterio de terminado del change
-
-- [ ] `make check` verde en local.
+- [ ] `skip_specs: true` está en `.openspec.yaml`.
+- [ ] `proposal.md` tiene Why, What Changes, Capabilities, Impact, Non-goals,
+      Riesgos y Rollout.
+- [ ] `design.md` tiene decisiones con alternativa y motivo.
+- [ ] `design.md` no tiene cuerpos de código.
+- [ ] `tasks.md` tiene checkboxes y verificación por tarea.
+- [ ] `openspec validate repo-guardrails --strict` pasa.
+- [ ] `make check` verde.
+- [ ] `make check-all` verde.
 - [ ] CI verde en un PR real.
-- [ ] `security.yml` verde y probado con un secreto falso.
+- [ ] `security.yml` probado con un secreto falso.
 - [ ] `README.md` reproducible desde un clon limpio.
 - [ ] `AGENTS.md` usable por un agente nuevo.
 - [ ] `docs/BITACORA.md` registra la prueba de fuego por capa.
-- [ ] `openspec validate repo-guardrails --strict` pasa.
-- [ ] El change está archivado.
+- [ ] `docs/GUIA_DE_CIMIENTO.md` §3.6 y §5.6 coinciden con lo implementado.
+- [ ] El archivo de pistas fue borrado.
+- [ ] El change fue archivado.
 
-## 12. Piezas del prompt: qué se queda y qué se va
+---
 
-El directorio `PROMPT-POR-FASES/` ya se retiró del repo. Esta tabla conserva las
-decisiones que se extrajeron de él para que el change no dependa de un archivo
-ausente.
+## 11. Problemas frecuentes
 
-| Pieza | Se queda | Se va | Destino |
-|---|---|---|---|
-| `.editorconfig` | Contrato de formato | Nada | Raíz |
-| `.gitattributes` | LF y binarios | Nada | Raíz |
-| `README.md` | Puerta de entrada | Next.js, FVM, commitizen | Raíz |
-| `AGENTS.md` | Contrato para agentes | Isar, auth, `ErrorHandler` | Raíz |
-| `SECURITY.md` | Superficie y rotación | Nada | Raíz |
-| `CONTRIBUTING.md` | Flujo de PR y commits | Web | Raíz |
-| `Makefile` raíz | Un comando por tarea | `web-*`, `env-usb`, `env-ip` | Raíz |
-| `apps/mobile/Makefile` | Ciclo de mobile | Flavors, `drop-feature` | `apps/mobile` |
-| `commitlint` | Convención | Node si elegís hook | Raíz |
-| `mobile.yml` | Gates de mobile | Flutter 3.41, Isar, web | `.github/workflows` |
-| `db.yml` | pgTAP en CI | Compose propio | `.github/workflows` |
-| `security.yml` | Historial limpio | Grep naive | `.github/workflows` |
-| `web.yml` | Nada | Todo | Descartar |
-| Packs auth/rpc/storage | Nada | Todo | Descartar |
-| Fase 8 checklist | Gate binario | Reporte de bootstrap | `make check` + guía |
+| Problema | Causa | Solución |
+|---|---|---|
+| `validate` rechaza por cero deltas | Falta `skip_specs` | Agregar `skip_specs: true` al `.openspec.yaml` |
+| `specs` no aparece como `skipped` | YAML mal indentado o archivo incorrecto | Revisar `openspec/changes/repo-guardrails/.openspec.yaml` |
+| El hook no se ejecuta | `core.hooksPath` no configurado | `make hooks` |
+| El hook no es ejecutable | Falta permiso | `chmod +x .githooks/commit-msg` |
+| El CI no se dispara | Rama incorrecta | Verificar `on.push.branches: [Develop]` |
+| `supabase start` falla | Docker apagado o puertos ocupados | `docker info`, `supabase stop`, liberar puertos |
+| `gitleaks` no existe local | No está instalado | Usar `make git-history`; en CI lo corre la action |
+| `build_runner` falla al actualizar | La versión nueva no es resoluble | Ignorar ese PR de Dependabot |
+| `dart format` reescribe todo | Formato previo distinto | Correr `make -C apps/mobile format` una vez antes del gate |
+| `.vscode` sigue trackeado | Falta `git rm --cached` | Ejecutarlo y commitear |
+| `make check-all` borra datos locales | `supabase db reset` | Es esperado; no usarlo si necesitás la DB local |
 
- ## verificar donde corresponda
-Pendientes (fuera del alcance del change)
-Features reales rates, calculator y settings.
-core/network/network_info.dart, core/services/cache_manager.dart, core/share/share_text_builder.dart, core/config/app_config.dart y core/common/usecase.dart, que llegan con las features.
-Contenido real de la pantalla Información, textos legales y RIF.
-Iconos de launcher definitivos, signing de Android/iOS, flavors y CI.
-Medición de arranque en un dispositivo físico de gama baja; la referencia medida es Linux desktop.
-Migración a es_VE si el producto la pide.
+---
+
+## 12. Fuera de alcance
+
+No pertenece a `repo-guardrails`:
+
+- `apps/web`.
+- Auth.
+- RPC públicas.
+- Storage.
+- CD o deploy automático.
+- Flavors y firma de release.
+- Umbral numérico de cobertura.
+- Archify.
+- `core/network/network_info.dart`.
+- `core/services/cache_manager.dart`.
+- `core/share/share_text_builder.dart`.
+- `core/config/app_config.dart`.
+- `core/common/usecase.dart`.
+- `fpdart`.
+- Features `rates`, `calculator` y `settings`.
+
+Eso va con `feature-rates` y los changes siguientes.
