@@ -27,18 +27,18 @@
 
 ## 5. Localización
 
-- [ ]  5.1 Configurar `l10n.yaml`, `app_es.arb` y `flutter gen-l10n`; verificar que `AppLocalizations` compila y que no hay texto de interfaz hardcodeado en el cascarón
+- [x]  5.1 Configurar `l10n.yaml`, `app_es.arb` y `flutter gen-l10n`; verificar que `AppLocalizations` compila y que no hay texto de interfaz hardcodeado en el cascarón
 
 ## 6. Slice descartable
 
-- [ ]  6.1 Crear `features/example/` con entidad, datasource en memoria, repositorio, dos usecases, cubit y página; verificar que se puede crear y listar un elemento
-- [ ]  6.2 Registrar el slice en DI y en una ruta de depuración; verificar que la app navega a la feature de ejemplo
-- [ ]  6.3 Implementar `make drop-feature` y ejecutarlo; verificar que la app sigue compilando, `flutter analyze` pasa y no quedan imports al slice
+- [x]  6.1 Crear `features/example/` con entidad, datasource en memoria, repositorio, dos usecases, cubit y página; verificar que se puede crear y listar un elemento
+- [x]  6.2 Registrar el slice en DI y en una ruta de depuración; verificar que la app navega a la feature de ejemplo
+- [x]  6.3 Implementar `make drop-feature` y ejecutarlo; verificar que la app sigue compilando, `flutter analyze` pasa y no quedan imports al slice
 
 ## 7. Verificación
 
-- [ ]  7.1 Correr `flutter analyze` y confirmar 0 warnings
-- [ ]  7.2 Correr `flutter test` y confirmar que pasan formatter, errores, DI, router, barra y arranque
-- [ ]  7.3 Correr la app en un dispositivo y medir el arranque en frío; confirmar menos de 1 s hasta la calculadora
-- [ ]  7.4 Confirmar que no hay emojis en la interfaz ni hex sueltos en widgets
-- [ ]  7.5 Registrar en el reporte las desviaciones y los `TODO` que queden
+- [x]  7.1 Correr `flutter analyze` y confirmar 0 warnings
+- [x]  7.2 Correr `flutter test` y confirmar que pasan formatter, errores, DI, router, barra y arranque
+- [x]  7.3 Correr la app en un dispositivo y medir el arranque en frío; confirmar menos de 1 s hasta la calculadora
+- [x]  7.4 Confirmar que no hay emojis en la interfaz ni hex sueltos en widgets
+- [x]  7.5 Registrar en el reporte las desviaciones y los `TODO` que queden

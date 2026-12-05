@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Pantalla de splash de Cambiami: puerta de arranque.
 ///
-/// Muestra el emblema glossy a 160 px sobre el fondo inverso (`#29243D`)
+/// Muestra el emblema glossy a 160 px sobre el fondo inverso
+/// (`AppColors.bgInverse`)
 /// con el nombre de la app, el tagline y la versión. Es puramente visual:
 /// no contiene lógica de navegación ni temporizadores. `AppBootstrap`
 /// decide cuánto tiempo se muestra y cuándo salir.

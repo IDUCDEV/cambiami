@@ -6,7 +6,7 @@ import 'dart:async';
 /// `feature-rates` cuando se implemente.
 class AppBootstrap {
   /// Tiempo mínimo que debe permanecer visible el splash.
-  static const Duration minSplashDuration = Duration(milliseconds: 2000);
+  static const Duration minSplashDuration = Duration(milliseconds: 400);
 
   /// Espera el tiempo mínimo de splash y completa cuando la app puede
   /// construir la pantalla principal.
