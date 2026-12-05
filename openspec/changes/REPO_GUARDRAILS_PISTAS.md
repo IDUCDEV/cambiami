@@ -310,6 +310,25 @@ openspec show repo-guardrails
 openspec status --change repo-guardrails
 ```
 
+## falta esto en core
+
+```dart
+import 'package:equatable/equatable.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mobile/core/error/failures.dart';
+
+abstract class UseCase<Type, Params> {
+  Future<Either<Failure, Type>> call(Params params);
+}
+
+class NoParams extends Equatable {
+  const NoParams();
+
+  @override
+  List<Object?> get props => [];
+}
+```
+
 Checklist:
 
 - [ ] El proposal tiene non-goals.
@@ -386,3 +405,12 @@ ausente.
 | `web.yml` | Nada | Todo | Descartar |
 | Packs auth/rpc/storage | Nada | Todo | Descartar |
 | Fase 8 checklist | Gate binario | Reporte de bootstrap | `make check` + guía |
+
+ ## verificar donde corresponda
+Pendientes (fuera del alcance del change)
+Features reales rates, calculator y settings.
+core/network/network_info.dart, core/services/cache_manager.dart, core/share/share_text_builder.dart, core/config/app_config.dart y core/common/usecase.dart, que llegan con las features.
+Contenido real de la pantalla Información, textos legales y RIF.
+Iconos de launcher definitivos, signing de Android/iOS, flavors y CI.
+Medición de arranque en un dispositivo físico de gama baja; la referencia medida es Linux desktop.
+Migración a es_VE si el producto la pide.
