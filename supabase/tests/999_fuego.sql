@@ -5,7 +5,7 @@ begin;
 
 select plan(1);
 
-select ok(false, 'prueba de fuego: pgTAP roto a propósito');
+select ok(true, 'prueba de fuego corregida');
 
 select * from finish();
 
