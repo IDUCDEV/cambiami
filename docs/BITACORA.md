@@ -42,4 +42,18 @@ PR.
 | 2026-12-07 | Comando | `make doctor` | Todo en verde salvo avisos opcionales | Exit 0; `gitleaks` ausente (aviso) y `core.hooksPath=.githooks` ✓ | `make doctor` |
 | 2026-12-07 | Contrato | `grep -n "check-ci" AGENTS.md` | El contrato cita el gate de PR | `AGENTS.md:46` lo declara como comando que valida el PR | `AGENTS.md` |
 
-Los PRs de prueba de CI se registran cuando se ejecuten (tareas 6.2–6.4).
+### 2026-12-07 · Prueba de fuego del CI
+
+PRs desechables contra `Develop`, cerrados sin mergear. El rojo y el verde se
+observaron en el mismo PR, sobre el mismo workflow.
+
+| Fecha | Capa | Prueba | Resultado esperado | Resultado real | Evidencia |
+|---|---|---|---|---|---|
+| 2026-12-07 | CI móvil | PR #8 con un test `expect(1, 2)` | `mobile` rojo; verde al corregir | Rojo en 1m43s (`Expected: <2> / Actual: <1>`); verde en 2m20s tras borrar el test | [PR #8](https://github.com/IDUCDEV/cambiami/pull/8) |
+| 2026-12-07 | CI db | PR #9 con `select ok(false, ...)` | `db` rojo; verde al corregir | Rojo en 2m4s (`Result: FAIL` en `999_fuego.sql`); verde en 1m45s con `ok(true)` | [PR #9](https://github.com/IDUCDEV/cambiami/pull/9) |
+| 2026-12-07 | CI security | PR #10 con un `sb_secret_` falso de 21 caracteres | `security` rojo; el valor no se mergea | Rojo en 10s (`git-verify` marcó `docs/FUEGO_SECRETO.md:5`); verde en 9s tras quitarlo | [PR #10](https://github.com/IDUCDEV/cambiami/pull/10) |
+| 2026-12-07 | CI completo | PR #7 con el change real | Los cuatro checks en verde | `mobile` 3m29s, `db` 1m43s, `security` 8s y Dependabot 1s | [PR #7](https://github.com/IDUCDEV/cambiami/pull/7) |
+
+El PR #7 también ejercitó la regeneración de DI/l10n: `make gen`, `make l10n` y
+`git diff --exit-code` no encontraron deriva. Los tres PRs de prueba se cerraron
+sin mergear y sus ramas se eliminaron.

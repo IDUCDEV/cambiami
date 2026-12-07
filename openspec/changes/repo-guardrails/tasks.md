@@ -48,9 +48,9 @@
 ## 6. Integración y cierre
 
 - [x] 6.1 Ejecutar la prueba de fuego local: mensaje inválido/válido en el hook, formato roto, warning de analyzer, test roto y `make doctor` · Verificación: cada capa se comporta como espera `docs/BITACORA.md` y se registra con fecha y evidencia
-- [ ] 6.2 Abrir un PR de prueba a `Develop` con un test roto y confirmar que `mobile.yml` queda en rojo; corregirlo y confirmar verde · Verificación: el check `mobile` cambia de rojo a verde en el mismo PR sin mergear
-- [ ] 6.3 Abrir un PR de prueba con un pgTAP roto y confirmar que `db.yml` queda en rojo; corregirlo y confirmar verde · Verificación: el check `db` cambia de rojo a verde en el mismo PR
-- [ ] 6.4 Abrir un PR de prueba con un `sb_secret_` falso de 20+ caracteres y confirmar que `security.yml` queda en rojo · Verificación: el check `security` falla y el secreto falso no se mergea
+- [x] 6.2 Abrir un PR de prueba a `Develop` con un test roto y confirmar que `mobile.yml` queda en rojo; corregirlo y confirmar verde · Verificación: el check `mobile` cambia de rojo a verde en el mismo PR sin mergear
+- [x] 6.3 Abrir un PR de prueba con un pgTAP roto y confirmar que `db.yml` queda en rojo; corregirlo y confirmar verde · Verificación: el check `db` cambia de rojo a verde en el mismo PR
+- [x] 6.4 Abrir un PR de prueba con un `sb_secret_` falso de 20+ caracteres y confirmar que `security.yml` queda en rojo · Verificación: el check `security` falla y el secreto falso no se mergea
 - [x] 6.5 Actualizar `docs/GUIA_DE_CIMIENTO.md` §3.6, §5.6 y §9: tres workflows en vez de `ci.yml`, `check-ci` en vez de `check-all`, `install` para dependencias y `apk-install` para el dispositivo · Verificación: `grep -rn "check-all" docs/GUIA_DE_CIMIENTO.md` no devuelve nada y la guía cita los tres workflows
 - [x] 6.6 Ejecutar el gate final y la validación de OpenSpec · Verificación: `make check-ci`, `make db-check` y `make git-verify` en verde, y `openspec validate repo-guardrails --strict` devuelve `is valid`
 
