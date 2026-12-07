@@ -54,7 +54,7 @@ HU + diseño cerrados
 | 3. Mapa | Dominio, HU, pantallas, ADRs | `MAPA_DE_FEATURES.md` | Cada HU, entidad y pantalla tiene un dueño | 0,5 día |
 | 4. OpenSpec | Mapa, dominio, ADRs, diseño | `changes/<id>/` completo | Toda requirement tiene tarea y test | 1–3 h por change |
 | 5. Bootstrap | ADRs, mapa, scaffold, primer change | Repo + slice + primer change | Build, test y run verdes; slice borrado | 1–3 días + por change |
-| 6. Guardrails | ADRs, mapa, changes, repo con primer change | Hooks, CI, comandos, plantilla de PR, bitácora | `make check` verde en CI sobre un PR de prueba y hook que rechaza un mensaje inválido | 0,5–1 día |
+| 6. Guardrails | ADRs, mapa, changes, repo con primer change | Hooks, CI, comandos, plantilla de PR, bitácora | `make check-ci` verde en CI sobre un PR de prueba y hook que rechaza un mensaje inválido | 0,5–1 día |
 
 El orden no es negociable: cada etapa consume la anterior. Retroceder es válido; hacerlo en silencio, no.
 
@@ -352,14 +352,14 @@ router. No agregues features.
 
 **Entradas.** ADRs de estructura, test y release; mapa; changes; repo con el primer change aplicado; versiones reales del toolchain; decisiones abiertas de tooling.
 
-**Salida.** Cuatro capas ejecutables —hooks, comandos, CI y contrato escrito— más una bitácora. En concreto: `.githooks/`, `Makefile` con `check` y `check-all`, `.github/workflows/ci.yml`, plantilla de PR, `AGENTS.md`, `docs/BITACORA.md` y Dependabot. Todo versionado y reproducible desde un clon limpio.
+**Salida.** Cuatro capas ejecutables —hooks, comandos, CI y contrato escrito— más una bitácora. En concreto: `.githooks/`, `Makefile` con `check`, `check-ci` y `db-check`, tres workflows (`.github/workflows/mobile.yml`, `db.yml` y `security.yml`), plantilla de PR, `AGENTS.md`, `docs/BITACORA.md` y Dependabot. Todo versionado y reproducible desde un clon limpio.
 
 **Procedimiento.**
 1. Inventariá lo que ya existe: comandos reales, versiones, targets del `Makefile`, workflows, hooks, lints y tests. Nada se documenta antes de correrlo.
-2. Fijá un solo comando de verdad: `make check`. Si un gate no cabe en un comando, no es un gate.
+2. Fijá un comando para cada capa: `make check` como loop local y `make check-ci` como gate de PR. Si un gate no cabe en un comando, no es un gate.
 3. Escribí el hook `commit-msg` y activalo con `git config core.hooksPath .githooks`. El hook valida formato, no contenido; el contenido lo valida el PR.
 4. Armá el CI con el mismo comando, `permissions: contents: read` y sin secretos. Si el CI necesita un secreto para pasar, el gate está mal diseñado.
-5. Separá lo barato de lo caro: formato, análisis y tests en cada PR; base de datos, build de release y cobertura en `main` o por etiqueta.
+5. Separá lo barato de lo caro: formato, análisis y tests en cada PR; base de datos en un workflow aparte; build de release y cobertura como artefactos, no como bloqueo.
 6. Versioná acciones por tag al principio y por SHA antes del primer deploy. Fijá Dependabot para que el pin no envejezca.
 7. Escribí `AGENTS.md` con los comandos, los invariantes y lo prohibido. Es el contrato que leen los agentes y el recordatorio que lee tu yo de dentro de tres meses.
 8. Abrí un PR de prueba que rompa a propósito una regla por capa y confirmá que cada capa lo detiene. Si el PR pasa, la capa no existe.
@@ -370,8 +370,8 @@ router. No agregues features.
 | Capa | Dónde vive | Qué detiene | Qué no detiene |
 |---|---|---|---|
 | Hook local | `.githooks/commit-msg` | Mensaje fuera de convención | Nada que requiera red o toolchain completo |
-| Comando | `Makefile` (`check`, `check-all`) | Deriva entre lo que corre el autor y lo que corre el CI | Que alguien lo ejecute |
-| CI | `.github/workflows/ci.yml` | Merge de un PR rojo; regresión en `main` | Un `main` protegido solo por disciplina |
+| Comando | `Makefile` (`check`, `check-ci`, `db-check`, `git-verify`) | Deriva entre lo que corre el autor y lo que corre el CI | Que alguien lo ejecute |
+| CI | `.github/workflows/{mobile,db,security}.yml` | Merge de un PR rojo; regresión en `Develop` | Un `Develop` protegido solo por disciplina |
 | Contrato | `AGENTS.md`, plantilla de PR, ADR de tooling | Ambigüedad sobre qué comando usar y qué está prohibido | Que se lea; por eso los otros tres existen |
 
 **Decisiones típicas y su default.**
@@ -409,7 +409,7 @@ router. No agregues features.
 ```
 
 **Gate.**
-- [ ] `make check` corre en un clon limpio sin pasos manuales.
+- [ ] `make check-ci` corre en un clon limpio sin pasos manuales.
 - [ ] El CI ejecuta exactamente ese comando, no una copia.
 - [ ] El hook rechaza un mensaje inválido y acepta uno válido.
 - [ ] Un PR con formato roto, otro con un warning de análisis y otro con un test fallido se detienen cada uno en su capa.
@@ -426,7 +426,7 @@ router. No agregues features.
 
 ```text
 Inventariá los comandos reales del repo y las versiones instaladas. Proponé un
-Makefile con check y check-all, un hook commit-msg, un workflow de CI que use
+Makefile con check y check-ci, un hook commit-msg, tres workflows de CI que usen
 esos comandos sin secretos, AGENTS.md y una bitácora. No inventes targets que no
 existan: si algo falta, listalo como decisión abierta. Después abrí un PR de
 prueba que viole una regla por capa y mostrame qué capa lo detuvo.
@@ -764,7 +764,7 @@ abstract interface class {{XRepository}} {
 
 ### 5.6 Guardrails
 
-Los archivos de esta plantilla se copian tal cual y se ajustan solo las rutas y versiones. El objetivo es que un clon limpio pase `make check` sin leer nada más.
+Los archivos de esta plantilla se copian tal cual y se ajustan solo las rutas y versiones. El objetivo es que un clon limpio pase `make check-ci` sin leer nada más.
 
 **`Makefile` (raíz)**
 
@@ -773,20 +773,23 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 MOBILE := apps/mobile
 
-.PHONY: help pub-get check check-all format analyze test coverage commitlint db-start db-reset db-test db-check
+.PHONY: help install check check-ci format format-check analyze test coverage apk-install commitlint db-start db-reset db-test db-check
 
 help: ## Lista los targets disponibles
-	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "%-12s %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "%-16s %s\n", $$1, $$2}'
 
-check: pub-get format analyze test ## Gate de PR
-
-check-all: check db-check ## Gate completo, incluye base de datos
-
-pub-get: ## Resuelve dependencias
+install: ## Resuelve dependencias
 	cd $(MOBILE) && flutter pub get
 
-format: ## Verifica formato sin escribir
+check: format analyze test ## Loop local: escribe formato
+
+check-ci: format-check analyze test ## Gate de PR: no escribe
+
+format: ## Formatea lib y test
+	cd $(MOBILE) && dart format lib test
+
+format-check: ## Verifica formato sin escribir
 	cd $(MOBILE) && dart format --output=none --set-exit-if-changed lib test
 
 analyze: ## Análisis estricto
@@ -796,12 +799,14 @@ test: ## Tests con cobertura
 	cd $(MOBILE) && flutter test --coverage
 
 coverage: test ## Cobertura lcov + HTML local
-	genhtml $(MOBILE)/coverage/lcov.info -o $(MOBILE)/coverage/html
+	cd $(MOBILE) && genhtml coverage/lcov.info -o coverage/html
 
-commitlint: ## Valida el mensaje del último commit
-	@git log -1 --pretty=%s | grep -qE \
-		'^(feat|fix|refactor|test|docs|chore|ci|build|perf|revert)(\([a-z0-9-]+\))?: [a-záéíóúñ]' \
-		|| { echo "commitlint: mensaje inválido"; exit 1; }
+apk-install: ## Instala el APK en el dispositivo conectado
+	adb install -r $(MOBILE)/build/app/outputs/flutter-apk/app-release.apk
+
+commitlint: ## Valida el asunto del último commit
+	@tmp=$$(mktemp); git log -1 --pretty=%B > "$$tmp"; \
+		.githooks/commit-msg "$$tmp"; status=$$?; rm -f "$$tmp"; exit $$status
 
 db-start: ## Levanta Supabase local
 	supabase start
@@ -812,7 +817,7 @@ db-reset: ## Reaplica migraciones y semilla
 db-test: ## Tests de base de datos
 	supabase test db
 
-db-check: db-start db-reset db-test ## Gate de base de datos desde cero
+db-check: db-start db-reset db-test ## Gate de base de datos desde cero (destructivo)
 ```
 
 **`.githooks/commit-msg`**
@@ -846,60 +851,119 @@ git config core.hooksPath .githooks
 
 El hook valida forma, no contenido: un mensaje correcto puede describir un cambio malo. Eso lo detiene el PR.
 
-**`.github/workflows/ci.yml`**
+**Tres workflows en `.github/workflows/`**
+
+`mobile.yml` — gate de la app, sin secretos:
 
 ```yaml
-name: CI
+name: mobile
 
 on:
   pull_request:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches: [Develop]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: mobile-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   mobile:
-    name: Mobile
+    name: mobile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.0
+          flutter-version: '3.50.0'
           channel: stable
           cache: true
-      - run: make check
+      - run: make install
+      - run: |
+          make gen
+          make l10n
+          git diff --exit-code
+      - run: make check-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage
+          name: mobile-coverage
           path: apps/mobile/coverage/lcov.info
           if-no-files-found: ignore
+```
 
-  database:
-    name: Database
+`db.yml` — base de datos destructiva y aislada:
+
+```yaml
+name: db
+
+on:
+  pull_request:
+  push:
+    branches: [Develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  db:
+    name: db
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - run: make db-check
+```
+
+`security.yml` — secretos con historial completo:
+
+```yaml
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [Develop]
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: make git-verify
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 Notas que evitan dos horas de debugging:
 
 - `flutter-version` debe ser la misma que declara `pubspec.yaml`; si no, el CI resuelve otra y falla por una dependencia que en local existe.
-- El job `database` no usa secretos: `supabase start` levanta el stack local con claves de desarrollo. Si un job necesita un secreto para pasar, el gate está mal.
+- Los tres workflows corren sin secretos de Supabase: `supabase start` levanta el stack local con claves de desarrollo y `security` solo usa `GITHUB_TOKEN`. Si un job necesita un secreto para pasar, el gate está mal.
+- Cada workflow declara `concurrency` por ref y `permissions: contents: read`; las ejecuciones viejas se cancelan solas.
 - Las acciones van por tag ahora. Antes del primer workflow que use secretos, se fijan por SHA (`pinact run` o a mano) y Dependabot mantiene el pin.
-- El build de APK no va en cada PR: va en `main` o por `workflow_dispatch`, porque agrega minutos sin agregar señal.
+- El APK no va en cada PR: se construye a demanda con `make build-apk` y se instala en un dispositivo con `make apk-install`.
 
 **`.github/dependabot.yml`**
 
@@ -910,16 +974,16 @@ updates:
     directory: /apps/mobile
     schedule:
       interval: weekly
-    groups:
-      dart:
-        patterns: ["*"]
+      day: monday
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: build_runner
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    groups:
-      actions:
-        patterns: ["*"]
+      day: monday
+    open-pull-requests-limit: 5
 ```
 
 **`AGENTS.md` (raíz)**
@@ -930,10 +994,12 @@ updates:
 ## Comandos
 | Comando | Qué hace |
 |---|---|
-| `make check` | Formato, análisis y tests de la app |
-| `make check-all` | `check` + tests de base de datos |
+| `make check` | Loop local: formatea, analiza y testea (escribe) |
+| `make check-ci` | Gate de PR: verifica sin escribir |
 | `make coverage` | Cobertura lcov y HTML en `apps/mobile/coverage/` |
-| `make db-reset` | Reaplica migraciones y semilla locales |
+| `make db-check` | Destructivo: reset local + pgTAP |
+| `make apk-install` | Instala el APK en un dispositivo conectado |
+| `make git-verify` | Busca `.env`, secretos y whitespace |
 
 ## Invariantes
 - Dinero y tasas nunca en `double` sin política; el formato es es-VE.
@@ -960,8 +1026,10 @@ updates:
 - [ ] R-02
 
 ## Verificación
-- [ ] `make check` en local
-- [ ] CI verde
+- [ ] `make check-ci` en local
+- [ ] CI verde (`mobile`, `db`, `security`)
+- [ ] Tests nuevos o actualizados
+- [ ] Sin secretos ni `.env` en el diff
 - [ ] Tareas marcadas en `tasks.md`
 - [ ] Matriz de trazabilidad actualizada (si cambió una celda)
 
@@ -977,7 +1045,7 @@ updates:
 | Fecha | Etapa | Qué se hizo | Comando o artefacto | Resultado | Desvío |
 |---|---|---|---|---|---|
 | {{AAAA-MM-DD}} | 6 | Hook de mensajes | `.githooks/commit-msg` | Rechaza `update` | Ninguno |
-| {{AAAA-MM-DD}} | 6 | CI móvil | `ci.yml` | Verde en 4 min | Flutter 3.50.0 fijado |
+| {{AAAA-MM-DD}} | 6 | CI móvil | `mobile.yml` | Verde en 4 min | Flutter 3.50.0 fijado |
 ```
 
 La bitácora no es un diario: es la lista de lo que se ejecutó y de lo que se desvió. Sirve para que la etapa 6 se revise con evidencia y no con recuerdos.
@@ -1013,7 +1081,7 @@ La bitácora no es un diario: es la lista de lo que se ejecutó y de lo que se d
 | 11 | Caché sin política | Datos viejos mostrados como frescos | ADR de caché con umbrales y estado explícito |
 | 12 | Gate “casi” | “Falta una cosita, pero pasemos” | Binario: un No detiene la etapa |
 | 13 | CI decorativo | El workflow existe, está rojo hace dos semanas y se ignora | `main` protegido; el rojo se arregla el mismo día |
-| 14 | Gate fuera del repo | “Corré estos cuatro comandos” dictado en el chat | Un solo `make check`, versionado |
+| 14 | Gate fuera del repo | “Corré estos cuatro comandos” dictado en el chat | Un solo `make check-ci`, versionado |
 | 15 | Hook salteado | `--no-verify` se volvió costumbre | Hook barato; el PR sigue siendo la red |
 | 16 | Secreto en CI | Workflow con `service_role` “para probar” | Stack local; secretos solo en deploy manual |
 | 17 | Cobertura como meta | 80% con tests que no afirman nada | Cobertura como diagnóstico; umbral después del kernel |
@@ -1064,7 +1132,7 @@ PROYECTO: ____________________   FECHA: __________   RESPONSABLE: __________
     [ ] Gate firmado
 
 [ ] 6. GUARDRAILS
-    [ ] `make check` corre en un clon limpio
+    [ ] `make check-ci` corre en un clon limpio
     [ ] El CI usa ese mismo comando
     [ ] El hook rechaza un mensaje inválido
     [ ] Un PR roto se detiene en cada capa
@@ -1156,10 +1224,15 @@ La etapa 4 no se ejecutó una vez: se ejecutó por change. El backend se archiv�
 | `flutter build apk --debug` | OK, 163 MB |
 | `flutter build linux --debug` | OK |
 | `supabase test db` | Seis archivos pgTAP en verde |
+| `make install` | Dependencias resueltas desde un clon limpio |
+| `make check-ci` | 151 tests, analyzer y formato en verde |
+| `make db-check` | Seis archivos pgTAP en verde desde `db reset` |
+| `make git-verify` | Sin `.env`, secretos ni whitespace |
+| `make doctor` | Flutter/Dart/Supabase/Docker/genhtml OK |
 | `openspec validate <change> --strict` | Pasa antes de archivar |
 | `gh issue create`, `gh project item-add` | Cuatro issues enlazados al board |
 
-La lista importa porque es el contrato de la etapa 6: `make check` debe reproducir las filas de formato, análisis y tests, no una versión idealizada.
+La lista importa porque es el contrato de la etapa 6: `make check-ci` debe reproducir las filas de formato, análisis y tests, no una versión idealizada.
 
 ### 9.4 Desvíos y correcciones
 
@@ -1172,6 +1245,9 @@ La lista importa porque es el contrato de la etapa 6: `make check` debe reproduc
 | `material.dart` deprecado | El import clásico emite aviso en Flutter 3.50 | `package:material_ui/material_ui.dart` | Código y `pubspec.yaml` |
 | OpenSpec 2.0 estricto | Un change de tooling sin delta no valida | `skip_specs: true` o capability `dev-workflow` | `.openspec.yaml` |
 | Falso positivo de secretos | `.env.example` contiene `sb_secret_reemplazar` | Regex real `sb_secret_[A-Za-z0-9_-]{20,}` | Guía §9.4 |
+| CI único | La guía proponía `ci.yml` con los jobs mobile y database | Tres workflows (`mobile`, `db`, `security`) con `concurrency` y sin secretos | `.github/workflows/` |
+| Alias único ambiguo | Un solo alias escondía el reset destructivo de la base | `check` local, `check-ci` de PR y `db-check` explícito | `Makefile`, `AGENTS.md` |
+| `install` ambiguo | Podía leerse como instalar el APK | `install` resuelve dependencias; `apk-install` usa el dispositivo | `Makefile`, `AGENTS.md` |
 | Sin emulador Android | Solo Linux desktop y Chrome disponibles | APK debug + Linux como verificación; dispositivo real antes del release | §11 |
 | Sin CD | El deploy remoto es manual | Runbook y CI sin secretos | `docs/SUPABASE_REMOTO.md` |
 
@@ -1181,7 +1257,7 @@ Los desvíos no se borran: se registran. Un desvío sin registro se convierte en
 
 - Etapas 1–4 cerradas para backend; `mobile-shell` en 3/23.
 - Backend local verificado; remoto documentado y no ejecutado.
-- `repo-guardrails` en redacción: seis bloques, tres PRs.
+- `repo-guardrails` implementado en local: Makefile, hook, documentación y tres workflows; faltan los PRs de prueba de CI.
 - Siguiente tarea real: fuente Nunito y `OFL.txt`, declarada en `pubspec.yaml`, con cuatro pesos verificados.
 - Nada se commitea sin pedido explícito.
 
@@ -1195,7 +1271,7 @@ Esta sección es el atajo para repetir Cambiami en un producto distinto con Flut
 |---|---|---|
 | Estructura de carpetas | Copiar | `apps/mobile`, `supabase`, `docs`, `design`, `openspec`, `tools` |
 | Plantillas de §5 | Copiar | Dominio, ADR, mapa, change, bootstrap y guardrails son genéricas |
-| `Makefile` y `ci.yml` | Copiar y ajustar versiones | Los comandos son del stack, no del producto |
+| `Makefile` y `.github/workflows/` | Copiar y ajustar versiones | Los comandos son del stack, no del producto |
 | Hook `commit-msg` | Copiar | La convención no depende del dominio |
 | `AGENTS.md` | Reescribir | Los invariantes son del producto |
 | Dominio, ADRs y mapa | Reescribir | Es el trabajo real; copiarlos es inventar dominio |
@@ -1214,7 +1290,7 @@ Esta sección es el atajo para repetir Cambiami en un producto distinto con Flut
 | 5 | 5 | Backend local: migraciones, RLS, vista y pgTAP | `make db-check` verde |
 | 6 | 5 | Repo, tema, DI, router, errores, slice borrado | Build, test y run verdes |
 | 7 | 5 | Primer change aplicado | Requirements con test |
-| 8 | 6 | `make check`, hook y CI | PR de prueba detenido por capa |
+| 8 | 6 | `make check-ci`, hook y CI | PR de prueba detenido por capa |
 | 9 | 4 | Segundo y tercer change | Trazabilidad completa |
 | 10 | 6 | Bitácora y revisión de guardrails | Gate firmado |
 
@@ -1241,7 +1317,7 @@ openspec new change <primer-change>
 openspec validate <primer-change> --strict
 
 # 5. Guardrails
-make check
+make check-ci
 git config core.hooksPath .githooks
 ```
 

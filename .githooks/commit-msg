@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Valida el asunto de un mensaje de commit según docs/CONVENTIONAL_COMMITS.md.
+# Uso: .githooks/commit-msg <archivo-con-el-mensaje>
+
+set -euo pipefail
+
+export LC_ALL="${LC_ALL:-C.UTF-8}"
+
+msg_file="${1:-}"
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+	echo "commit-msg: falta el archivo con el mensaje de commit" >&2
+	exit 1
+fi
+
+subject="$(head -n 1 "$msg_file")"
+
+# Merge, Revert y los commits de fixup/squash no siguen la convención.
+if printf '%s' "$subject" | grep -qE '^(Merge|Revert|fixup!|squash!)'; then
+	exit 0
+fi
+
+if [ "$(printf '%s' "$subject" | wc -m)" -gt 100 ]; then
+	echo "commit-msg: el asunto supera los 100 caracteres" >&2
+	exit 1
+fi
+
+types='feat|fix|refactor|test|docs|chore|ci|build|perf|revert'
+pattern="^(${types})(\([a-z0-9]+(-[a-z0-9]+)*\))?!?: [a-záéíóúüñ]"
+
+if ! printf '%s' "$subject" | grep -qE "$pattern"; then
+	cat >&2 <<-'EOF'
+		commit-msg: mensaje inválido.
+
+		Formato: tipo(scope): descripción
+		  - tipo: feat, fix, refactor, test, docs, chore, ci, build, perf, revert
+		  - scope: opcional, kebab-case, entre paréntesis
+		  - descripción: empieza en minúscula
+		  - asunto: máximo 100 caracteres
+
+		Guía completa: docs/CONVENTIONAL_COMMITS.md
+	EOF
+	exit 1
+fi
