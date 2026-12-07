@@ -1,0 +1,25 @@
+# Normaliza los finales de línea a LF en todo el repositorio.
+* text=auto eol=lf
+
+# Texto que debe viajar siempre con LF.
+*.dart text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+
+# Binarios: git no debe intentar fusionarlos ni normalizarlos.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.keystore binary
+*.jks binary
