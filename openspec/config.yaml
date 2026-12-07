@@ -3,33 +3,32 @@ schema: spec-driven
 # OpenSpec 2.1: keep the skills in this repo so the team shares them with the code.
 skillsScope: project
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# Contexto que reciben los agentes al crear artefactos.
+context: |
+  Cambiami es una app móvil Flutter (Dart 3.14, Flutter 3.50) con backend
+  Supabase. Es un monorepo:
+  - apps/mobile: app Flutter con Clean Architecture, BLoC/Cubit, GetIt +
+    injectable, GoRouter y l10n (es-VE).
+  - supabase/: migraciones, seed, tests pgTAP y Edge Function collect-rates.
+  - docs/: dominio, plan de producto, ADRs, guías y bitácora.
+  - openspec/: changes activos y specs canónicas.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Un único Makefile en la raíz es el contrato ejecutable; no existen Makefiles
+  por app. La rama de integración es Develop. Los commits siguen Conventional
+  Commits (docs/CONVENTIONAL_COMMITS.md).
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  El gate de PR es `make check-ci` (no escribe); `make check` es el loop local y
+  sí escribe formato. `make db-check` es el único target destructivo: resetea la
+  base local. El CI corre sin secretos de Supabase.
+
+# Reglas por artefacto.
+rules:
+  proposal:
+    - No incluir código ni detalles de implementación; describir problema, alcance y non-goals.
+    - Incluir siempre una sección "Non-goals".
+  design:
+    - Presentar al menos una alternativa por decisión y el motivo de la elegida.
+    - Documentar contratos, riesgos y trade-offs sin escribir código.
+  tasks:
+    - Cada tarea debe incluir una verificación ejecutable.
+    - Agrupar las tareas por bloque y marcar `- [x]` solo después de correr la verificación.
