@@ -978,7 +978,6 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: build_runner
-        versions: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
