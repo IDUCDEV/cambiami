@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:cambiami/core/domain/enums/rate_type.dart';
+import 'package:cambiami/core/error/exceptions.dart';
+import 'package:cambiami/core/error/failures.dart';
+import 'package:cambiami/core/utils/error_mapper.dart';
 import 'package:cambiami/features/rates/data/datasources/rates_remote_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -91,6 +94,82 @@ void main() {
       // Assert
       expect(result, hasLength(1));
       expect(result.single.value, 889.5754);
+    });
+
+    RatesRemoteDataSource dataSourceFor(
+      Future<http.Response> Function(http.Request request) respond,
+    ) {
+      return RatesRemoteDataSource(
+        client: MockClient(respond),
+        baseUrl: baseUrl,
+        publishableKey: publishableKey,
+      );
+    }
+
+    test('401 y 403 mapean a ServerFailure sin copy del backend', () async {
+      for (final code in <int>[401, 403]) {
+        final dataSource = dataSourceFor(
+          (_) async =>
+              http.Response('{"message":"clave invalida secreta"}', code),
+        );
+
+        try {
+          await dataSource.fetchLatestRates();
+          fail('Se esperaba ServerException');
+        } on ServerException catch (error) {
+          // Assert
+          expect(error.code, code);
+          expect(error.detail, isNull);
+          final failure = ErrorMapper.from(error);
+          expect(failure, isA<ServerFailure>());
+          final info = ErrorMapper.map(failure);
+          expect(info.message, ErrorMapper.updateRates);
+          expect(info.message, isNot(contains('secreta')));
+          expect(info.canRetry, isFalse);
+        }
+      }
+    });
+
+    test('5xx y timeout mapean a NetworkFailure reintentable', () async {
+      final datasources = <RatesRemoteDataSource>[
+        dataSourceFor((_) async => http.Response('{"message":"boom"}', 500)),
+        dataSourceFor((_) async => throw http.ClientException('timed out')),
+      ];
+
+      for (final dataSource in datasources) {
+        try {
+          await dataSource.fetchLatestRates();
+          fail('Se esperaba NetworkException');
+        } on NetworkException catch (error) {
+          // Assert
+          final failure = ErrorMapper.from(error);
+          expect(failure, isA<NetworkFailure>());
+          final info = ErrorMapper.map(failure);
+          expect(info.message, ErrorMapper.updateRates);
+          expect(info.message, isNot(contains('boom')));
+          expect(info.canRetry, isTrue);
+        }
+      }
+    });
+
+    test('JSON invalido o sin forma de lista mapea a ParseFailure', () async {
+      final bodies = <String>['{', '{}'];
+
+      for (final body in bodies) {
+        final dataSource = dataSourceFor((_) async => http.Response(body, 200));
+
+        try {
+          await dataSource.fetchLatestRates();
+          fail('Se esperaba ParseException');
+        } on ParseException catch (error) {
+          // Assert
+          final failure = ErrorMapper.from(error);
+          expect(failure, isA<ParseFailure>());
+          final info = ErrorMapper.map(failure);
+          expect(info.message, ErrorMapper.updateRates);
+          expect(info.canRetry, isFalse);
+        }
+      }
     });
   });
 }
