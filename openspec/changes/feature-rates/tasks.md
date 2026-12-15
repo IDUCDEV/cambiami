@@ -12,7 +12,7 @@
 - [x] 2.3 Implementar `rates_local_data_source.dart` sobre `SharedPreferencesWithCache` con `cambiami.rates.v1`, `cambiami.selected_rate.v1` y `cambiami.custom_rate.v1`; verificar lectura y escritura con un fake
 - [x] 2.4 Verificar que un JSON corrupto o sin `rows` se trata como cache ausente y no lanza excepción (REQ-CAT-007)
 - [x] 2.5 Implementar `RatesRepositoryImpl` con el `StreamController` en memoria de la selección; verificar que `selectRate`, `saveCustomRate` y `clearCustomRate` emiten un valor nuevo
-- [ ] 2.6 Verificar que la selección huérfana cae a `CatalogRate(USD, oficial)` y reescribe la preferencia (D5)
+- [x] 2.6 Verificar que la selección huérfana cae a `CatalogRate(USD, oficial)` y reescribe la preferencia (D5)
 - [ ] 2.7 Crear `core/network/network_info.dart` con `hasInternetAccess` y `onStatusChange`; implementar el adapter con `internet_connection_checker_plus`, registrarlo en DI y verificar con un fake, sin acoplar los tests al plugin (D12, ADR 0008)
 - [ ] 2.8 Verificar que `RatesRepositoryImpl` no llama al datasource remoto si `hasInternetAccess` es false, y que un fallo HTTP real sigue cayendo a cache (D12)
 

@@ -175,4 +175,142 @@ void main() {
       );
     });
   });
+
+  // D5: una preferencia huérfana cae a USD/oficial y se reescribe.
+  group('RatesRepositoryImpl · selección huérfana', () {
+    late _InMemoryStore store;
+    late RatesLocalDataSource local;
+    late RateModel usd;
+
+    setUp(() {
+      store = _InMemoryStore();
+      local = RatesLocalDataSource(SharedPreferencesService(store));
+      usd = RateModel(
+        currencyCode: 'USD',
+        currencyName: 'Dólar',
+        symbol: r'$',
+        decimals: 2,
+        type: RateType.oficial,
+        value: 889.5754,
+        sourceCode: 'bcv',
+        sourceName: 'BCV',
+        sourceUrl: 'https://www.bcv.org.ve',
+        official: true,
+        effectiveFrom: DateTime.utc(2026, 11, 3, 4),
+        fetchedAt: DateTime.utc(2026, 11, 3, 1, 10),
+      );
+    });
+
+    final cases =
+        <
+          ({
+            String name,
+            Map<String, dynamic> stored,
+            bool withCatalog,
+            bool expectFallback,
+            bool expectEmission,
+          })
+        >[
+          (
+            name: 'moneda ausente del catálogo',
+            stored: <String, dynamic>{
+              'kind': 'catalog',
+              'currencyCode': 'EUR',
+              'type': 'oficial',
+            },
+            withCatalog: true,
+            expectFallback: true,
+            expectEmission: true,
+          ),
+          (
+            name: 'Mi tasa sin valor guardado',
+            stored: <String, dynamic>{'kind': 'custom'},
+            withCatalog: true,
+            expectFallback: true,
+            expectEmission: true,
+          ),
+          (
+            name: 'tipo desconocido',
+            stored: <String, dynamic>{
+              'kind': 'catalog',
+              'currencyCode': 'USD',
+              'type': 'desconocido',
+            },
+            withCatalog: true,
+            expectFallback: true,
+            expectEmission: true,
+          ),
+          (
+            name: 'sin catálogo no emite tasa',
+            stored: <String, dynamic>{
+              'kind': 'catalog',
+              'currencyCode': 'USD',
+              'type': 'oficial',
+            },
+            withCatalog: false,
+            expectFallback: false,
+            expectEmission: false,
+          ),
+          (
+            name: 'selección válida se conserva',
+            stored: <String, dynamic>{
+              'kind': 'catalog',
+              'currencyCode': 'USD',
+              'type': 'oficial',
+            },
+            withCatalog: true,
+            expectFallback: false,
+            expectEmission: true,
+          ),
+        ];
+
+    for (final testCase in cases) {
+      test(testCase.name, () async {
+        // Arrange
+        if (testCase.withCatalog) {
+          await local.saveRates(<RateModel>[
+            usd,
+          ], savedAt: DateTime.utc(2026, 12, 15));
+        }
+        store.data[PreferencesService.selectedRateKey] = jsonEncode(
+          testCase.stored,
+        );
+        final repository = RatesRepositoryImpl(
+          local: local,
+          remote: RatesRemoteDataSource(
+            client: MockClient((_) async => http.Response('[]', 200)),
+            baseUrl: 'http://localhost',
+            publishableKey: 'de_prueba',
+          ),
+        );
+        final emissions = <SelectedRate>[];
+        final subscription = repository.watchSelectedRate().listen(
+          emissions.add,
+        );
+
+        // Act
+        await Future<void>.delayed(Duration.zero);
+        await subscription.cancel();
+
+        // Assert
+        if (testCase.expectEmission) {
+          expect(emissions, <SelectedRate>[CatalogRate(usd)]);
+        } else {
+          expect(emissions, isEmpty);
+        }
+        final raw =
+            jsonDecode(store.data[PreferencesService.selectedRateKey]!)!
+                as Map<String, dynamic>;
+        if (testCase.expectFallback) {
+          expect(raw, <String, dynamic>{
+            'kind': 'catalog',
+            'currencyCode': 'USD',
+            'type': 'oficial',
+          });
+        } else {
+          expect(raw, testCase.stored);
+        }
+      });
+    }
+  });
 }
