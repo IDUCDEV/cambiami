@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:cambiami/core/data/local/preferences_service.dart';
 import 'package:cambiami/core/domain/entities/rate.dart';
@@ -16,27 +17,36 @@ class RatesLocalDataSource {
 
   final PreferencesService _preferences;
 
-  /// `null` cuando no hay cache o su JSON no es legible.
+  /// `null` cuando no hay cache o su JSON no es legible (REQ-CAT-007).
+  /// Una fila suelta malformada se descarta sin afectar a las demás
+  /// (DOMINIO §9).
   Future<({DateTime savedAt, List<RateModel> rows})?> readRates() async {
     final json = await _readObject(PreferencesService.ratesKey);
     if (json == null) return null;
 
     final savedAt = json['savedAt'];
     final rows = json['rows'];
-    if (savedAt is! String || rows is! List<dynamic>) return null;
-
-    try {
-      return (
-        savedAt: DateTime.parse(savedAt),
-        rows: rows
-            .whereType<Map<String, dynamic>>()
-            .map(RateModel.fromJson)
-            .whereType<RateModel>()
-            .toList(),
-      );
-    } on FormatException {
+    if (savedAt is! String || rows is! List<dynamic>) {
+      _logUnreadable('${PreferencesService.ratesKey}: forma inesperada');
       return null;
     }
+
+    late DateTime parsedAt;
+    try {
+      parsedAt = DateTime.parse(savedAt);
+    } on FormatException {
+      _logUnreadable('${PreferencesService.ratesKey}: savedAt invalido');
+      return null;
+    }
+
+    return (
+      savedAt: parsedAt,
+      rows: rows
+          .whereType<Map<String, dynamic>>()
+          .map(_rowOrNull)
+          .whereType<RateModel>()
+          .toList(),
+    );
   }
 
   /// Un solo `setString` atómico con `{savedAt, rows}` (D4).
@@ -110,15 +120,31 @@ class RatesLocalDataSource {
     return _preferences.remove(PreferencesService.customRateKey);
   }
 
+  /// Nunca propaga: un dato corrupto es cache ausente y queda en el log.
   Future<Map<String, dynamic>?> _readObject(String key) async {
     final raw = await _preferences.read(key);
     if (raw == null) return null;
     try {
       final decoded = jsonDecode(raw);
-      return decoded is Map<String, dynamic> ? decoded : null;
+      if (decoded is Map<String, dynamic>) return decoded;
+      _logUnreadable('$key: no es un objeto');
     } on FormatException {
+      _logUnreadable('$key: JSON invalido');
+    }
+    return null;
+  }
+
+  RateModel? _rowOrNull(Map<String, dynamic> json) {
+    try {
+      return RateModel.fromJson(json);
+    } on Object catch (error) {
+      _logUnreadable('fila de rates descartada: $error');
       return null;
     }
+  }
+
+  void _logUnreadable(String reason) {
+    developer.log(reason, name: 'cambiami.rates');
   }
 
   RateType? _typeOrNull(String raw) {

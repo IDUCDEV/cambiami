@@ -128,5 +128,64 @@ void main() {
               as Map<String, dynamic>;
       expect(raw, <String, dynamic>{'kind': 'custom'});
     });
+
+    // REQ-CAT-007 / DOMINIO §9: cache ilegible = cache ausente, nunca excepción.
+    test('cache corrupto, sin rows o con filas malformadas no lanza', () async {
+      // Arrange
+      const savedAt = '2026-12-15T12:00:00.000Z';
+      final cases = <({String name, String raw, int? rows})>[
+        (name: 'JSON cortado', raw: '{', rows: null),
+        (name: 'lista en vez de objeto', raw: '[]', rows: null),
+        (
+          name: 'objeto sin rows',
+          raw: jsonEncode(<String, dynamic>{'savedAt': savedAt}),
+          rows: null,
+        ),
+        (
+          name: 'rows no es lista',
+          raw: jsonEncode(<String, dynamic>{
+            'savedAt': savedAt,
+            'rows': <String, dynamic>{},
+          }),
+          rows: null,
+        ),
+        (
+          name: 'savedAt no es fecha',
+          raw: jsonEncode(<String, dynamic>{
+            'savedAt': 'no-es-fecha',
+            'rows': <Object>[],
+          }),
+          rows: null,
+        ),
+        (
+          name: 'filas sueltas malformadas se descartan una a una',
+          raw: jsonEncode(<String, dynamic>{
+            'savedAt': savedAt,
+            'rows': <Object>[
+              row.toJson(),
+              <String, dynamic>{...row.toJson(), 'currency_code': 5},
+              <String, dynamic>{...row.toJson(), 'type': 'desconocido'},
+            ],
+          }),
+          rows: 1,
+        ),
+      ];
+
+      for (final testCase in cases) {
+        store.data[PreferencesService.ratesKey] = testCase.raw;
+
+        // Act
+        final result = await dataSource.readRates();
+
+        // Assert
+        if (testCase.rows == null) {
+          expect(result, isNull, reason: testCase.name);
+        } else {
+          expect(result, isNotNull, reason: testCase.name);
+          expect(result!.rows, hasLength(testCase.rows), reason: testCase.name);
+          expect(result.rows.single.value, 889.5754, reason: testCase.name);
+        }
+      }
+    });
   });
 }
