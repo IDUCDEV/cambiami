@@ -25,6 +25,9 @@ class RateModel extends Rate {
   });
 
   static RateModel? fromJson(Map<String, dynamic> json) {
+    final rateValue = (json['rate_value']! as num).toDouble();
+    if (rateValue <= 0) return null;
+
     final publishedAt = json['published_at'] as String?;
     final changePct = json['change_pct'] as num?;
 
@@ -34,7 +37,7 @@ class RateModel extends Rate {
       symbol: json['symbol']! as String,
       decimals: (json['decimals']! as num).toInt(),
       type: _typeFromJson(json['type']! as String),
-      value: (json['rate_value']! as num).toDouble(),
+      value: rateValue,
       sourceCode: json['source_code']! as String,
       sourceName: json['source_name']! as String,
       sourceUrl: json['source_url']! as String,

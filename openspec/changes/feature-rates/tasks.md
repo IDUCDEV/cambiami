@@ -3,7 +3,7 @@
 - [x] 1.1 Crear `core/domain/entities/rate.dart` con los campos de la vista en `DOMINIO.md` §5 y el mapeo de §7, y `Equatable`; verificar con un test de igualdad y `copyWith`
 - [x] 1.2 Crear `core/domain/entities/selected_rate.dart` con `CatalogRate` y `CustomRate`; verificar con un test que un `switch` exhaustivo compila sin rama por defecto
 - [x] 1.3 Crear `features/rates/data/models/rate_model.dart` con `fromJson`/`toJson` explícitos, sin `json_serializable`; verificar con el JSON de ejemplo de `DOMINIO.md` §8
-- [ ] 1.4 Verificar que `RateModel.fromJson` descarta `rate_value <= 0` y tolera `published_at` y `change_pct` nulos; test de tabla con 4 casos
+- [x] 1.4 Verificar que `RateModel.fromJson` descarta `rate_value <= 0` y tolera `published_at` y `change_pct` nulos; test de tabla con 4 casos
 
 ## 2. Datasources y repositorio
 

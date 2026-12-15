@@ -95,5 +95,69 @@ void main() {
       // Assert
       expect(results, types.values);
     });
+
+    // REQ-CAT-007 / I-01: filas inválidas se descartan, nulos se toleran.
+    final cases =
+        <
+          ({
+            String name,
+            Map<String, dynamic> overrides,
+            bool discarded,
+            bool nullDates,
+          })
+        >[
+          (
+            name: 'rate_value igual a cero se descarta',
+            overrides: <String, dynamic>{'rate_value': 0},
+            discarded: true,
+            nullDates: false,
+          ),
+          (
+            name: 'rate_value negativo se descarta',
+            overrides: <String, dynamic>{'rate_value': -1},
+            discarded: true,
+            nullDates: false,
+          ),
+          (
+            name: 'published_at y change_pct nulos se toleran',
+            overrides: <String, dynamic>{
+              'published_at': null,
+              'change_pct': null,
+            },
+            discarded: false,
+            nullDates: true,
+          ),
+          (
+            name: 'rate_value positivo se conserva',
+            overrides: <String, dynamic>{'rate_value': 1},
+            discarded: false,
+            nullDates: false,
+          ),
+        ];
+
+    for (final testCase in cases) {
+      test(testCase.name, () {
+        // Arrange
+        final row = <String, dynamic>{...json, ...testCase.overrides};
+
+        // Act
+        final result = RateModel.fromJson(row);
+
+        // Assert
+        if (testCase.discarded) {
+          expect(result, isNull);
+        } else {
+          expect(result, isNotNull);
+          expect(result!.value, greaterThan(0));
+          if (testCase.nullDates) {
+            expect(result.publishedAt, isNull);
+            expect(result.changePct, isNull);
+          } else {
+            expect(result.publishedAt, isNotNull);
+            expect(result.changePct, isNotNull);
+          }
+        }
+      });
+    }
   });
 }
