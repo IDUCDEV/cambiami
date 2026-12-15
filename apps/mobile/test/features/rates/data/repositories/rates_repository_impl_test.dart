@@ -1,0 +1,178 @@
+import 'dart:convert';
+
+import 'package:cambiami/core/data/local/preferences_service.dart';
+import 'package:cambiami/core/data/local/preferences_store.dart';
+import 'package:cambiami/core/data/local/shared_preferences_service.dart';
+import 'package:cambiami/core/domain/entities/selected_rate.dart';
+import 'package:cambiami/core/domain/enums/rate_type.dart';
+import 'package:cambiami/core/error/exceptions.dart';
+import 'package:cambiami/core/error/failures.dart';
+import 'package:cambiami/features/rates/data/datasources/rates_local_data_source.dart';
+import 'package:cambiami/features/rates/data/datasources/rates_remote_data_source.dart';
+import 'package:cambiami/features/rates/data/models/rate_model.dart';
+import 'package:cambiami/features/rates/data/repositories/rates_repository_impl.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+class _InMemoryStore implements PreferencesStore {
+  final Map<String, String> data = <String, String>{};
+
+  @override
+  String? getString(String key) => data[key];
+
+  @override
+  Future<void> remove(String key) async => data.remove(key);
+
+  @override
+  Future<void> setString(String key, String value) async => data[key] = value;
+}
+
+class _FailingService implements PreferencesService {
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> remove(String key) async => throw const CacheException('sector');
+
+  @override
+  Future<void> write(String key, String value) async =>
+      throw const CacheException('sector');
+}
+
+void main() {
+  group('RatesRepositoryImpl', () {
+    late _InMemoryStore store;
+    late RatesLocalDataSource local;
+    late RatesRepositoryImpl repository;
+    late RateModel row;
+
+    setUp(() async {
+      store = _InMemoryStore();
+      local = RatesLocalDataSource(SharedPreferencesService(store));
+      final remote = RatesRemoteDataSource(
+        client: MockClient((_) async => http.Response('[]', 200)),
+        baseUrl: 'http://localhost',
+        publishableKey: 'de_prueba',
+      );
+      repository = RatesRepositoryImpl(local: local, remote: remote);
+      row = RateModel(
+        currencyCode: 'USD',
+        currencyName: 'Dólar',
+        symbol: r'$',
+        decimals: 2,
+        type: RateType.oficial,
+        value: 889.5754,
+        sourceCode: 'bcv',
+        sourceName: 'BCV',
+        sourceUrl: 'https://www.bcv.org.ve',
+        official: true,
+        effectiveFrom: DateTime.utc(2026, 11, 3, 4),
+        fetchedAt: DateTime.utc(2026, 11, 3, 1, 10),
+      );
+      await local.saveRates(<RateModel>[
+        row,
+      ], savedAt: DateTime.utc(2026, 12, 15));
+      await repository.getCachedRates();
+      await repository.seedSelection();
+    });
+
+    test('selectRate emite la nueva tasa y persiste su identidad', () async {
+      // Arrange
+      final emissions = <SelectedRate>[];
+      final subscription = repository.watchSelectedRate().listen(emissions.add);
+      final selected = CatalogRate(row.copyWith(currencyCode: 'EUR'));
+
+      // Act
+      final result = await repository.selectRate(selected);
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+
+      // Assert
+      expect(result, isA<Right<Failure, Unit>>());
+      expect(emissions, <SelectedRate>[selected]);
+      final raw =
+          jsonDecode(store.data[PreferencesService.selectedRateKey]!)!
+              as Map<String, dynamic>;
+      expect(raw, <String, dynamic>{
+        'kind': 'catalog',
+        'currencyCode': 'EUR',
+        'type': 'oficial',
+      });
+    });
+
+    test(
+      'saveCustomRate emite Mi tasa y la guarda fuera del catalogo',
+      () async {
+        // Arrange
+        final emissions = <SelectedRate>[];
+        final subscription = repository.watchSelectedRate().listen(
+          emissions.add,
+        );
+
+        // Act
+        final result = await repository.saveCustomRate(1000);
+        await Future<void>.delayed(Duration.zero);
+        await subscription.cancel();
+
+        // Assert
+        expect(result, isA<Right<Failure, Unit>>());
+        expect(emissions, const <SelectedRate>[CustomRate(1000)]);
+        expect(store.data[PreferencesService.customRateKey], '1000.0');
+        final raw =
+            jsonDecode(store.data[PreferencesService.selectedRateKey]!)!
+                as Map<String, dynamic>;
+        expect(raw, <String, dynamic>{'kind': 'custom'});
+        expect(store.data.containsKey(PreferencesService.ratesKey), isTrue);
+      },
+    );
+
+    test('clearCustomRate emite el default y borra Mi tasa', () async {
+      // Arrange
+      await repository.saveCustomRate(1000);
+      final emissions = <SelectedRate>[];
+      final subscription = repository.watchSelectedRate().listen(emissions.add);
+
+      // Act
+      final result = await repository.clearCustomRate();
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+
+      // Assert
+      expect(result, isA<Right<Failure, Unit>>());
+      expect(emissions, <SelectedRate>[CatalogRate(row)]);
+      expect(store.data.containsKey(PreferencesService.customRateKey), isFalse);
+      final raw =
+          jsonDecode(store.data[PreferencesService.selectedRateKey]!)!
+              as Map<String, dynamic>;
+      expect(raw, <String, dynamic>{
+        'kind': 'catalog',
+        'currencyCode': 'USD',
+        'type': 'oficial',
+      });
+    });
+
+    test('un fallo de escritura devuelve Left con CacheFailure', () async {
+      // Arrange
+      final failing = RatesRepositoryImpl(
+        local: RatesLocalDataSource(_FailingService()),
+        remote: RatesRemoteDataSource(
+          client: MockClient((_) async => http.Response('[]', 200)),
+          baseUrl: 'http://localhost',
+          publishableKey: 'de_prueba',
+        ),
+      );
+
+      // Act
+      final result = await failing.selectRate(const CustomRate(1000));
+
+      // Assert
+      expect(result, isA<Left<Failure, Unit>>());
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<CacheFailure>(),
+      );
+    });
+  });
+}

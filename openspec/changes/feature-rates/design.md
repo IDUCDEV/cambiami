@@ -259,6 +259,13 @@ final class CustomRate extends SelectedRate {
   la suscripción en `close()`. El paquete
   `internet_connection_checker_plus` vive solo en el adapter de `core/network/`
   (ADR 0008): `domain` no lo conoce y los tests usan un fake del contrato.
+- **D13 — `fpdart` entra como dependencia declarada.** Los contratos de este
+  change usan `Either` y `Unit`, como ADR 0004 y `docs/FEATURES.md`; los changes
+  `feature-calculator` y `feature-settings` los usan también. AGENTS.md §5
+  prohíbe agregar `fpdart` salvo change que lo justifique: este change lo
+  justifica para no reescribir tres contratos de dominio. Se fija
+  `fpdart: ^1.2.0` (documentación oficial) y se usan `Either.of`, `Either.left`
+  y `unit`.
 
 ## Backend Supabase
 
