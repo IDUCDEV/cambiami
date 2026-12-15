@@ -36,7 +36,7 @@ class RateModel extends Rate {
       currencyName: json['currency_name']! as String,
       symbol: json['symbol']! as String,
       decimals: (json['decimals']! as num).toInt(),
-      type: _typeFromJson(json['type']! as String),
+      type: typeFromJson(json['type']! as String),
       value: rateValue,
       sourceCode: json['source_code']! as String,
       sourceName: json['source_name']! as String,
@@ -57,7 +57,7 @@ class RateModel extends Rate {
     'currency_name': currencyName,
     'symbol': symbol,
     'decimals': decimals,
-    'type': _typeToJson(type),
+    'type': typeToJson(type),
     'rate_value': value,
     'source_code': sourceCode,
     'source_name': sourceName,
@@ -69,7 +69,7 @@ class RateModel extends Rate {
     'change_pct': changePct,
   };
 
-  static RateType _typeFromJson(String value) => switch (value) {
+  static RateType typeFromJson(String value) => switch (value) {
     'oficial' => RateType.oficial,
     'p2p_buy' => RateType.p2pBuy,
     'p2p_sell' => RateType.p2pSell,
@@ -77,7 +77,7 @@ class RateModel extends Rate {
     _ => throw const ParseException('type'),
   };
 
-  static String _typeToJson(RateType type) => switch (type) {
+  static String typeToJson(RateType type) => switch (type) {
     RateType.oficial => 'oficial',
     RateType.p2pBuy => 'p2p_buy',
     RateType.p2pSell => 'p2p_sell',
