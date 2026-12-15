@@ -201,9 +201,8 @@ sealed class SelectedRate extends Equatable {
 }
 
 final class CatalogRate extends SelectedRate {
-  const CatalogRate({required this.currencyCode, required this.type});
-  final String currencyCode;
-  final RateType type;
+  const CatalogRate(this.rate);
+  final Rate rate;
 }
 
 final class CustomRate extends SelectedRate {
@@ -216,6 +215,9 @@ final class CustomRate extends SelectedRate {
 
 - **D1 — `Rate` y `SelectedRate` viven en el kernel**, no en `features/rates/domain/`.
   Las tres features los consumen (ADR 0006). `RateModel` sí es de la feature.
+  `CatalogRate` lleva el `Rate` completo (DOMINIO §7) para que `calculator`
+  pueda convertir con `rate.value`; la preferencia guardada conserva solo
+  `currencyCode` y `type`, derivados de esa entidad.
 - **D2 — El catálogo se lee solo de `rates_latest`.** No se consulta
   `rate_snapshots` ni se piden tasas por moneda: una sola petición por refresco.
 - **D3 — La frescura se deriva, no se persiste.** `RateStatusResolver` recibe
@@ -225,10 +227,12 @@ final class CustomRate extends SelectedRate {
   `{ "savedAt": "...", "rows": [...] }`. Un solo `setString` es atómico; una clave
   por fila no lo sería. `savedAt` es cuándo se guardó, no `fetched_at`.
 - **D5 — Selección huérfana cae al default.** Si `cambiami.selected_rate.v1`
-  apunta a una fila ausente, se usa `CatalogRate(USD, oficial)`, se reescribe la
-  preferencia y se registra en el log. No se deja la calculadora sin tasa. Una
-  moneda sin fila en `rates_latest` no dibuja tarjeta y, si es la seleccionada,
-  aplica esta misma caída. La forma guardada es
+  apunta a una fila ausente, se usa un `CatalogRate` con la fila `USD`/`oficial`
+  del catálogo cargado, se reescribe la preferencia y se registra en el log. No se
+  deja la calculadora sin tasa mientras haya catálogo; si no lo hay, no se emite
+  tasa y la calculadora queda en `CalculatorInitial`. Una moneda sin fila en
+  `rates_latest` no dibuja tarjeta y, si es la seleccionada, aplica esta misma
+  caída. La forma guardada es
   `{"kind":"catalog","currencyCode":"USD","type":"oficial"}` o `{"kind":"custom"}`,
   y `cambiami.custom_rate.v1` guarda el `double` en bolívares.
 - **D6 — `RatesCubit` y `SelectionCubit` son `@lazySingleton`; `CustomRateCubit`
