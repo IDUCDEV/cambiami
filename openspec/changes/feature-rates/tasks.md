@@ -14,7 +14,7 @@
 - [x] 2.5 Implementar `RatesRepositoryImpl` con el `StreamController` en memoria de la selección; verificar que `selectRate`, `saveCustomRate` y `clearCustomRate` emiten un valor nuevo
 - [x] 2.6 Verificar que la selección huérfana cae a `CatalogRate(USD, oficial)` y reescribe la preferencia (D5)
 - [x] 2.7 Crear `core/network/network_info.dart` con `hasInternetAccess` y `onStatusChange`; implementar el adapter con `internet_connection_checker_plus`, registrarlo en DI y verificar con un fake, sin acoplar los tests al plugin (D12, ADR 0008)
-- [ ] 2.8 Verificar que `RatesRepositoryImpl` no llama al datasource remoto si `hasInternetAccess` es false, y que un fallo HTTP real sigue cayendo a cache (D12)
+- [x] 2.8 Verificar que `RatesRepositoryImpl` no llama al datasource remoto si `hasInternetAccess` es false, y que un fallo HTTP real sigue cayendo a cache (D12)
 
 ## 3. Usecases
 

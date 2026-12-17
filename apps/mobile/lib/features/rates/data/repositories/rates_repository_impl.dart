@@ -5,6 +5,7 @@ import 'package:cambiami/core/domain/entities/rate.dart';
 import 'package:cambiami/core/domain/entities/selected_rate.dart';
 import 'package:cambiami/core/domain/enums/rate_type.dart';
 import 'package:cambiami/core/error/failures.dart';
+import 'package:cambiami/core/network/network_info.dart';
 import 'package:cambiami/core/utils/error_mapper.dart';
 import 'package:cambiami/features/rates/data/datasources/rates_local_data_source.dart';
 import 'package:cambiami/features/rates/data/datasources/rates_remote_data_source.dart';
@@ -16,10 +17,15 @@ import 'package:fpdart/fpdart.dart';
 /// La selección se publica por un `StreamController` en memoria (D10): las
 /// preference se leen una vez al arrancar y los cambios emiten al instante.
 class RatesRepositoryImpl implements RatesRepository {
-  RatesRepositoryImpl({required this._local, required this._remote});
+  RatesRepositoryImpl({
+    required this._local,
+    required this._remote,
+    required this._network,
+  });
 
   final RatesLocalDataSource _local;
   final RatesRemoteDataSource _remote;
+  final NetworkInfo _network;
   final StreamController<SelectedRate> _selected =
       StreamController<SelectedRate>.broadcast();
 
@@ -72,6 +78,10 @@ class RatesRepositoryImpl implements RatesRepository {
   @override
   Future<Either<Failure, List<Rate>>> fetchLatestRates() async {
     try {
+      if (!await _network.hasInternetAccess) {
+        return const Left<Failure, List<Rate>>(NetworkFailure());
+      }
+
       final rows = await _remote.fetchLatestRates();
       if (rows.isEmpty) {
         return const Right<Failure, List<Rate>>(<Rate>[]);

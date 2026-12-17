@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cambiami/core/data/local/preferences_service.dart';
@@ -7,6 +8,7 @@ import 'package:cambiami/core/domain/entities/selected_rate.dart';
 import 'package:cambiami/core/domain/enums/rate_type.dart';
 import 'package:cambiami/core/error/exceptions.dart';
 import 'package:cambiami/core/error/failures.dart';
+import 'package:cambiami/core/network/network_info.dart';
 import 'package:cambiami/features/rates/data/datasources/rates_local_data_source.dart';
 import 'package:cambiami/features/rates/data/datasources/rates_remote_data_source.dart';
 import 'package:cambiami/features/rates/data/models/rate_model.dart';
@@ -41,6 +43,19 @@ class _FailingService implements PreferencesService {
       throw const CacheException('sector');
 }
 
+class _FakeNetworkInfo implements NetworkInfo {
+  _FakeNetworkInfo({this.hasInternet = true});
+
+  bool hasInternet;
+  final StreamController<bool> _controller = StreamController<bool>.broadcast();
+
+  @override
+  Future<bool> get hasInternetAccess async => hasInternet;
+
+  @override
+  Stream<bool> get onStatusChange => _controller.stream;
+}
+
 void main() {
   group('RatesRepositoryImpl', () {
     late _InMemoryStore store;
@@ -56,7 +71,11 @@ void main() {
         baseUrl: 'http://localhost',
         publishableKey: 'de_prueba',
       );
-      repository = RatesRepositoryImpl(local: local, remote: remote);
+      repository = RatesRepositoryImpl(
+        local: local,
+        remote: remote,
+        network: _FakeNetworkInfo(),
+      );
       row = RateModel(
         currencyCode: 'USD',
         currencyName: 'Dólar',
@@ -162,6 +181,7 @@ void main() {
           baseUrl: 'http://localhost',
           publishableKey: 'de_prueba',
         ),
+        network: _FakeNetworkInfo(),
       );
 
       // Act
@@ -173,6 +193,65 @@ void main() {
         result.fold((failure) => failure, (_) => null),
         isA<CacheFailure>(),
       );
+    });
+
+    test(
+      'sin internet no llama al remoto y devuelve NetworkFailure (D12)',
+      () async {
+        // Arrange
+        var remoteCalls = 0;
+        final offline = RatesRepositoryImpl(
+          local: local,
+          remote: RatesRemoteDataSource(
+            client: MockClient((_) async {
+              remoteCalls++;
+              return http.Response('[]', 200);
+            }),
+            baseUrl: 'http://localhost',
+            publishableKey: 'de_prueba',
+          ),
+          network: _FakeNetworkInfo(hasInternet: false),
+        );
+
+        // Act
+        final result = await offline.fetchLatestRates();
+
+        // Assert
+        expect(remoteCalls, 0);
+        expect(
+          result.fold((failure) => failure, (_) => null),
+          isA<NetworkFailure>(),
+        );
+      },
+    );
+
+    test('fallo HTTP con internet cae al cache guardado (D12)', () async {
+      // Arrange
+      var remoteCalls = 0;
+      final repositoryWithHttpFailure = RatesRepositoryImpl(
+        local: local,
+        remote: RatesRemoteDataSource(
+          client: MockClient((_) async {
+            remoteCalls++;
+            return http.Response('{"message":"boom"}', 500);
+          }),
+          baseUrl: 'http://localhost',
+          publishableKey: 'de_prueba',
+        ),
+        network: _FakeNetworkInfo(),
+      );
+      await local.saveRates(<RateModel>[
+        row,
+      ], savedAt: DateTime.utc(2026, 12, 15));
+
+      // Act
+      final result = await repositoryWithHttpFailure.fetchLatestRates();
+
+      // Assert
+      expect(remoteCalls, 1);
+      expect(result.isRight(), isTrue);
+      final rows = result.fold((_) => <RateModel>[], (rows) => rows);
+      expect(rows, <RateModel>[row]);
     });
   });
 
@@ -282,6 +361,7 @@ void main() {
             baseUrl: 'http://localhost',
             publishableKey: 'de_prueba',
           ),
+          network: _FakeNetworkInfo(),
         );
         final emissions = <SelectedRate>[];
         final subscription = repository.watchSelectedRate().listen(
