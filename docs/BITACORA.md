@@ -65,11 +65,12 @@ sin mergear y sus ramas se eliminaron.
 | 2026-12-18 | Config | `apps/mobile/.env` inyectado por `make run-linux` | La app lee URL y clave sin commitear secretos | `flutter run -d linux --dart-define-from-file=.env`; `main.dart` vuelca los defines a `dotenv.env` | `Makefile` (`ENV_DEFINE`), `lib/main.dart` |
 | 2026-12-18 | CI | `flutter test` sin `.env` en el checkout | El gate pasa sin secretos | 219 tests verdes; `.env` no se declara como asset | `make check-ci git-verify` |
 | 2026-12-18 | DI | Arrancar dos veces seguidas | No reaparece `RatesCubit is already registered inside GetIt` | Segundo arranque limpio; el primero mostró `AssetManifest.bin` transitorio por el bundle stale tras tocar `pubspec.yaml` | `make run-linux` |
-| 2026-12-18 | Backend | `GET /rest/v1/rates_latest` con la clave publicable local | 200 con lista vacía | HTTP 200, cuerpo `[]`; la pantalla debe decir `No hay tasas publicadas.` | `curl` a `http://127.0.0.1:54321/rest/v1/rates_latest` |
+| 2026-12-18 | Backend | `GET /rest/v1/rates_latest` con la clave publicable local | 200 con lista vacía | HTTP 200, cuerpo `[]` | `curl` a `http://127.0.0.1:54321/rest/v1/rates_latest` |
+| 2026-12-18 | Manual | Arranque de la app con `rates_latest` vacío | Estado `RatesEmpty`: `No hay tasas publicadas.` y botón `Reintentar` | Confirmado en pantalla: la app arranca y muestra el mensaje con su botón de reintento | Comunicación directa con el usuario + `make run-linux` |
 
 **Desviaciones y TODO pendientes del reporte:**
 
 - No se llama a `Supabase.initialize`: el datasource lee PostgREST con `http` según ADR 0005. La inyección desde `.env` se hace igual, vía `dotenv.env`.
 - Tarea 7.2 sigue bloqueada: no existen `AppShell`/`CalculatorCubit` en esta rama.
-- Tarea 7.6 queda parcial: falta comprobación visual en dispositivo (modo avión, selección y Mi tasa tras reiniciar).
+- Tarea 7.6 queda parcial: ya están verificados el arranque limpio y el estado vacío con `Reintentar`; faltan modo avión con cache, selección tras reiniciar y Mi tasa tras reiniciar. Estos últimos requieren poblar `rate_snapshots` para tener filas en `Monedas`.
 - `SUPABASE_ANON_KEY` se acepta como alternativa a `SUPABASE_PUBLISHABLE_KEY`; `SERVICE_ROLE_KEY`, `SECRET_KEY` y `COLLECTOR_SECRET` nunca se inyectan en la app.
