@@ -9,7 +9,6 @@ import 'package:cambiami/features/rates/domain/usecases/fetch_latest_rates.dart'
 import 'package:cambiami/features/rates/domain/usecases/get_cached_rates.dart';
 import 'package:cambiami/features/rates/presentation/cubit/rates_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 
 /// Carga y refresca el catalogo de tasas.
 ///
@@ -19,7 +18,6 @@ import 'package:injectable/injectable.dart';
 /// - `retry()`: reintenta desde error/vacío.
 /// - Escucha `NetworkInfo.onStatusChange` y refresca una sola vez al recuperar
 ///   internet (D12).
-@lazySingleton
 class RatesCubit extends Cubit<RatesState> {
   RatesCubit({
     required this._getCachedRates,

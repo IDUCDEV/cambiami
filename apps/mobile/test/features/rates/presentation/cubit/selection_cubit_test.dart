@@ -15,10 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockWatchSelectedRate extends Mock implements WatchSelectedRate {}
-class MockSelectRate extends Mock implements SelectRate {}
-class MockSaveCustomRate extends Mock implements SaveCustomRate {}
-class MockClearCustomRate extends Mock implements ClearCustomRate {}
+class MockWatchSelectedRate extends Mock implements WatchSelectedRate;
+class MockSelectRate extends Mock implements SelectRate;
+class MockSaveCustomRate extends Mock implements SaveCustomRate;
+class MockClearCustomRate extends Mock implements ClearCustomRate;
 
 Rate _usd() => Rate(
   currencyCode: 'USD',
@@ -97,8 +97,7 @@ void main() {
     blocTest<SelectionCubit, SelectionState>(
       'saveCustom delega al usecase',
       build: () {
-        when(() => saveCustom(1000))
-            .thenAnswer((_) async => const Right(unit));
+        when(() => saveCustom(1000)).thenAnswer((_) async => const Right(unit));
         return build();
       },
       act: (cubit) => cubit.saveCustom(1000),
@@ -122,9 +121,8 @@ void main() {
     blocTest<SelectionCubit, SelectionState>(
       'error de select emite SelectionError',
       build: () {
-        when(() => selectRate(any())).thenAnswer(
-          (_) async => const Left(CacheFailure()),
-        );
+        when(() => selectRate(any()))
+            .thenAnswer((_) async => const Left(CacheFailure()));
         return build();
       },
       act: (cubit) => cubit.select(CatalogRate(_usd())),

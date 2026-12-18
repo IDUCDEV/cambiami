@@ -4,10 +4,8 @@ import 'package:cambiami/features/rates/domain/usecases/clear_custom_rate.dart';
 import 'package:cambiami/features/rates/domain/usecases/save_custom_rate.dart';
 import 'package:cambiami/features/rates/presentation/cubit/custom_rate_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 
 /// Maneja el formulario de "Mi tasa" (custom_rate_sheet).
-@injectable
 class CustomRateCubit extends Cubit<CustomRateState> {
   CustomRateCubit({
     required this._saveCustomRate,

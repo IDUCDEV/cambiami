@@ -15,9 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetCachedRates extends Mock implements GetCachedRates {}
-class MockFetchLatestRates extends Mock implements FetchLatestRates {}
-class MockNetworkInfo extends Mock implements NetworkInfo {}
+class MockGetCachedRates extends Mock implements GetCachedRates;
+class MockFetchLatestRates extends Mock implements FetchLatestRates;
+class MockNetworkInfo extends Mock implements NetworkInfo;
 
 Rate _rate({
   String code = 'USD',
@@ -71,7 +71,9 @@ void main() {
       'load emite RatesLoading -> RatesLoaded (cache) -> RatesLoaded (remoto)',
       build: () {
         final cached = <Rate>[_rate()];
-        final remote = <Rate>[_rate(fetchedAt: DateTime.utc(2026, 11, 3, 1, 30))];
+        final remote = <Rate>[
+          _rate(fetchedAt: DateTime.utc(2026, 11, 3, 1, 30)),
+        ];
         when(() => getCached()).thenAnswer((_) async => Right(cached));
         when(() => fetchLatest()).thenAnswer((_) async => Right(remote));
         return buildCubit();
@@ -109,12 +111,12 @@ void main() {
     );
 
     blocTest<RatesCubit, RatesState>(
-      'refresco fallido con datos en pantalla conserva filas y marca sinConexion (D7)',
+      'refresco fallido con datos en pantalla conserva filas y marca '
+      'sinConexion (D7)',
       build: () {
         when(() => getCached()).thenAnswer((_) async => const Right(<Rate>[]));
-        when(() => fetchLatest()).thenAnswer(
-          (_) async => const Left(NetworkFailure()),
-        );
+        when(() => fetchLatest())
+            .thenAnswer((_) async => const Left(NetworkFailure()));
         return buildCubit();
       },
       seed: () => RatesLoaded(
@@ -132,7 +134,8 @@ void main() {
       ],
     );
 
-    test('escucha onStatusChange, refresca al recuperar internet y cancela en close (D12)', () async {
+    test('escucha onStatusChange, refresca al recuperar internet y cancela en '
+        'close (D12)', () async {
       final rows = <Rate>[_rate()];
       when(() => getCached()).thenAnswer((_) async => Right(rows));
       when(() => fetchLatest()).thenAnswer((_) async => Right(rows));

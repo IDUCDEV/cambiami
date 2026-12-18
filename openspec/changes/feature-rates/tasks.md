@@ -33,30 +33,30 @@
 
 ## 5. Pantalla Tasas (05)
 
-- [ ] 5.1 Implementar `SectionHeader`, `RateCard` y `MethodNote` con los tokens y medidas de `DESIGN_SYSTEM.md` §7.2, §7.8 y §7.9; verificar con golden test a 390 px
-- [ ] 5.2 Implementar `FreshnessStrip` y el `StatusPill` con los tres estados de §3.3; verificar colores y textos con test de widget
-- [ ] 5.3 Implementar `RatesPage` agrupando por `official` y ordenando Oficial antes de P2P (REQ-CAT-002); verificar que un grupo vacío no dibuja su cabecera
-- [ ] 5.4 Verificar que la ficha P2P usa `p2p_avg` como valor y calcula la brecha con `oficial`; sin `p2p_avg` no dibuja brecha (REQ-CAT-002)
-- [ ] 5.5 Implementar los estados `RatesLoading` (skeleton), `RatesEmpty` (`No hay tasas publicadas.` + `Reintentar`) y `RatesError` con `Reintentar`; verificar los tres con test de widget y que una moneda sin fila no dibuja tarjeta
-- [ ] 5.6 Verificar que el skeleton anuncia `Actualizando tasas` al lector de pantalla y que el botón `Reintentar` vuelve a llamar a `fetchLatestRates`
+- [x] 5.1 Implementar `SectionHeader`, `RateCard` y `MethodNote` con los tokens y medidas de `DESIGN_SYSTEM.md` §7.2, §7.8 y §7.9; verificar con golden test a 390 px
+- [x] 5.2 Implementar `FreshnessStrip` y el `StatusPill` con los tres estados de §3.3; verificar colores y textos con test de widget
+- [x] 5.3 Implementar `RatesPage` agrupando por `official` y ordenando Oficial antes de P2P (REQ-CAT-002); verificar que un grupo vacío no dibuja su cabecera
+- [x] 5.4 Verificar que la ficha P2P usa `p2p_avg` como valor y calcula la brecha con `oficial`; sin `p2p_avg` no dibuja brecha (REQ-CAT-002)
+- [x] 5.5 Implementar los estados `RatesLoading` (skeleton), `RatesEmpty` (`No hay tasas publicadas.` + `Reintentar`) y `RatesError` con `Reintentar`; verificar los tres con test de widget y que una moneda sin fila no dibuja tarjeta
+- [x] 5.6 Verificar que el skeleton anuncia `Actualizando tasas` al lector de pantalla y que el botón `Reintentar` vuelve a llamar a `fetchLatestRates`
 
 ## 6. Sheets Monedas (09) y Mi tasa (09b)
 
-- [ ] 6.1 Implementar `RateRow` y `coins_sheet.dart` con el patrón de §7.6 (404 px, asa, cabecera `Monedas`, `Aplicar`); verificar que la fila activa muestra `En calculadora`
-- [ ] 6.2 Verificar que `Aplicar` persiste la selección y que al reabrir el sheet la fila activa es la misma (REQ-CAT-005)
-- [ ] 6.3 Implementar `mi_tasa_sheet.dart` con `AmountCard` activo, helper y `Guardar`; verificar que el alto es 301 y que no lleva barra inferior
-- [ ] 6.4 Verificar que guardar `1.000,00` persiste, que vacío o `0` borra, y que la fila de `Monedas` vuelve a `Definir` (REQ-CAT-006)
-- [ ] 6.5 Verificar que Mi tasa no aparece en `RatesPage` ni se escribe en `cambiami.rates.v1`
+- [x] 6.1 Implementar `RateRow` y `coins_sheet.dart` con el patrón de §7.6 (404 px, asa, cabecera `Monedas`, `Aplicar`); verificar que la fila activa muestra `En calculadora`
+- [x] 6.2 Verificar que `Aplicar` persiste la selección y que al reabrir el sheet la fila activa es la misma (REQ-CAT-005)
+- [x] 6.3 Implementar `mi_tasa_sheet.dart` con `AmountCard` activo, helper y `Guardar`; verificar que el alto es 301 y que no lleva barra inferior
+- [x] 6.4 Verificar que guardar `1.000,00` persiste, que vacío o `0` borra, y que la fila de `Monedas` vuelve a `Definir` (REQ-CAT-006)
+- [x] 6.5 Verificar que Mi tasa no aparece en `RatesPage` ni se escribe en `cambiami.rates.v1`
 
 ## 7. Cableado y verificación
 
-- [ ] 7.1 Registrar datasources, repositorio, usecases y cubits en `service_locator.dart`; verificar con `make gen` y el test de humo de DI
-- [ ] 7.2 Cablear `AppShell` para escuchar `SelectionCubit` y alimentar `CalculatorCubit`; verificar que el monto de la calculadora se conserva al cambiar de tasa
-- [ ] 7.3 Verificar que `features/rates/` no importa `features/calculator/` ni `features/settings/`
-- [ ] 7.4 Correr `flutter analyze` y confirmar 0 warnings
-- [ ] 7.5 Correr `flutter test` y confirmar verdes los tests de modelo, repositorio, cubits, página y sheets
-- [ ] 7.6 Probar en dispositivo: arranque con cache, modo avión, selección tras reiniciar y Mi tasa tras reiniciar
-- [ ] 7.7 Confirmar cero emojis y cero hex sueltos en la feature
+- [x] 7.1 Registrar datasources, repositorio, usecases y cubits en `service_locator.dart`; verificar con `make gen` y el test de humo de DI
+- [ ] 7.2 Cablear `AppShell` para escuchar `SelectionCubit` y alimentar `CalculatorCubit`; verificar que el monto de la calculadora se conserva al cambiar de tasa (BLOQUEADO: AppShell/CalculatorCubit no existen aún en esta rama)
+- [x] 7.3 Verificar que `features/rates/` no importa `features/calculator/` ni `features/settings/`
+- [x] 7.4 Correr `flutter analyze` y confirmar 0 warnings
+- [x] 7.5 Correr `flutter test` y confirmar verdes los tests de modelo, repositorio, cubits, página y sheets
+- [ ] 7.6 Probar en dispositivo: arranque con cache, modo avión, selección tras reiniciar y Mi tasa tras reiniciar (BLOQUEADO: requiere dispositivo/ejecución manual)
+- [x] 7.7 Confirmar cero emojis y cero hex sueltos en la feature
 - [ ] 7.8 Registrar en el reporte las desviaciones y los `TODO` pendientes
 
 ## Trazabilidad

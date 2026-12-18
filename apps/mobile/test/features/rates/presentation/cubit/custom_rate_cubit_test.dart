@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockSaveCustomRate extends Mock implements SaveCustomRate {}
-class MockClearCustomRate extends Mock implements ClearCustomRate {}
+class MockSaveCustomRate extends Mock implements SaveCustomRate;
+class MockClearCustomRate extends Mock implements ClearCustomRate;
 
 void main() {
   group('CustomRateCubit', () {
@@ -21,29 +21,32 @@ void main() {
       clear = MockClearCustomRate();
     });
 
-    CustomRateCubit build() => CustomRateCubit(
-      saveCustomRate: save,
-      clearCustomRate: clear,
+    CustomRateCubit build() =>
+        CustomRateCubit(saveCustomRate: save, clearCustomRate: clear);
+
+    test(
+      'inputChanged marca valido con coma, punto y invalido con vacio/0',
+      () async {
+        final cubit = build()..inputChanged('1.000,00');
+        expect(
+          cubit.state,
+          const CustomRateEditing(input: '1.000,00', isValid: true),
+        );
+
+        cubit.inputChanged('1000.50');
+        expect((cubit.state as CustomRateEditing).isValid, true);
+
+        cubit.inputChanged('');
+        expect((cubit.state as CustomRateEditing).isValid, false);
+
+        cubit.inputChanged('0');
+        expect((cubit.state as CustomRateEditing).isValid, false);
+
+        cubit.inputChanged('0,00');
+        expect((cubit.state as CustomRateEditing).isValid, false);
+        await cubit.close();
+      },
     );
-
-    test('inputChanged marca valido con coma, punto y invalido con vacio/0', () {
-      final cubit = build();
-      cubit.inputChanged('1.000,00');
-      expect(cubit.state, const CustomRateEditing(input: '1.000,00', isValid: true));
-
-      cubit.inputChanged('1000.50');
-      expect((cubit.state as CustomRateEditing).isValid, true);
-
-      cubit.inputChanged('');
-      expect((cubit.state as CustomRateEditing).isValid, false);
-
-      cubit.inputChanged('0');
-      expect((cubit.state as CustomRateEditing).isValid, false);
-
-      cubit.inputChanged('0,00');
-      expect((cubit.state as CustomRateEditing).isValid, false);
-      cubit.close();
-    });
 
     blocTest<CustomRateCubit, CustomRateState>(
       'save con valor valido guarda',
@@ -71,10 +74,7 @@ void main() {
         cubit.inputChanged('');
         return cubit.save();
       },
-      expect: () => [
-        const CustomRateEditing(input: '', isValid: false),
-        const CustomRateCleared(),
-      ],
+      expect: () => [const CustomRateEditing(), const CustomRateCleared()],
     );
 
     blocTest<CustomRateCubit, CustomRateState>(
@@ -88,7 +88,7 @@ void main() {
         return cubit.save();
       },
       expect: () => [
-        const CustomRateEditing(input: '0', isValid: false),
+        const CustomRateEditing(input: '0'),
         const CustomRateCleared(),
       ],
     );
@@ -96,7 +96,8 @@ void main() {
     blocTest<CustomRateCubit, CustomRateState>(
       'error al guardar emite CustomRateError',
       build: () {
-        when(() => save(1000)).thenAnswer((_) async => const Left(CacheFailure()));
+        when(() => save(1000))
+            .thenAnswer((_) async => const Left(CacheFailure()));
         return build();
       },
       act: (cubit) {

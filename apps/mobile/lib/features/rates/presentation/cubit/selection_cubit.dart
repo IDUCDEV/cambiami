@@ -8,12 +8,10 @@ import 'package:cambiami/features/rates/domain/usecases/select_rate.dart';
 import 'package:cambiami/features/rates/domain/usecases/watch_selected_rate.dart';
 import 'package:cambiami/features/rates/presentation/cubit/selection_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 
 /// Estado de la seleccion activa (catálogo o Mi tasa).
 ///
 /// Escucha `WatchSelectedRate` (D10) y expone comandos para cambiarla.
-@lazySingleton
 class SelectionCubit extends Cubit<SelectionState> {
   SelectionCubit({
     required WatchSelectedRate watchSelectedRate,
