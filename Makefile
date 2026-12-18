@@ -206,7 +206,7 @@ fn-serve: ## Sirve la Edge Function con el secreto local
 collect: ## Invoca el colector; requiere COLLECTOR_SECRET en el entorno
 	@test -n "$(COLLECTOR_SECRET)" \
 		|| { echo "Falta COLLECTOR_SECRET"; exit 1; }
-	curl -sS -X POST "$(FUNCTION_URL)" \
+	@curl -sS -X POST "$(FUNCTION_URL)" \
 		-H "Content-Type: application/json" \
 		-H "x-collector-secret: $(COLLECTOR_SECRET)"
 	@echo
