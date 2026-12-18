@@ -55,9 +55,9 @@
 - [x] 7.3 Verificar que `features/rates/` no importa `features/calculator/` ni `features/settings/`
 - [x] 7.4 Correr `flutter analyze` y confirmar 0 warnings
 - [x] 7.5 Correr `flutter test` y confirmar verdes los tests de modelo, repositorio, cubits, página y sheets
-- [ ] 7.6 Probar en dispositivo: arranque con cache, modo avión, selección tras reiniciar y Mi tasa tras reiniciar (BLOQUEADO: requiere dispositivo/ejecución manual)
+- [ ] 7.6 Probar en dispositivo: arranque con cache, modo avión, selección tras reiniciar y Mi tasa tras reiniciar (PARCIAL: `make run-linux` arranca limpio y `GET /rest/v1/rates_latest` responde 200 `[]`, pero falta la comprobación visual/manual en dispositivo)
 - [x] 7.7 Confirmar cero emojis y cero hex sueltos en la feature
-- [ ] 7.8 Registrar en el reporte las desviaciones y los `TODO` pendientes
+- [x] 7.8 Registrar en el reporte las desviaciones y los `TODO` pendientes (ver `docs/BITACORA.md` §2026-12-18)
 
 ## Trazabilidad
 

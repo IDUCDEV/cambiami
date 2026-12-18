@@ -117,11 +117,15 @@ check-ci: format-check analyze test ## Gate de CI: verifica sin escribir
 
 ##@ Ejecución
 
+# `.env` es local (gitignore): si existe, se pasa al compilador para que
+# main.dart pueda volcar sus claves a dotenv.env sin bundlear secretos.
+ENV_DEFINE = $(if $(wildcard $(MOBILE)/.env),--dart-define-from-file=.env)
+
 run: ## Arranca la app en el dispositivo por defecto
-	cd $(MOBILE) && flutter run
+	cd $(MOBILE) && flutter run $(ENV_DEFINE)
 
 run-linux: ## Arranca la app en Linux
-	cd $(MOBILE) && flutter run -d linux
+	cd $(MOBILE) && flutter run -d linux $(ENV_DEFINE)
 
 build-apk: ## Construye el APK de release en local
 	cd $(MOBILE) && flutter build apk --release

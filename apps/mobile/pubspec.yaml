@@ -33,6 +33,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  flutter_dotenv: ^6.0.2
   flutter_localizations:
     sdk: flutter
   fpdart: ^1.2.0
