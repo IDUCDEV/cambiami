@@ -20,16 +20,16 @@
 
 - [x] 3.1 Implementar `GetCachedRates` y `FetchLatestRates`; verificar que el segundo escribe el cache solo con respuesta válida y no con error
 - [x] 3.2 Implementar `WatchSelectedRate`, `SelectRate`, `SaveCustomRate` y `ClearCustomRate`; verificar que `saveCustomRate(0)` y `saveCustomRate(-1)` equivalen a borrar
-- [ ] 3.3 Verificar que `FetchLatestRates` no escribe Mi tasa en `cambiami.rates.v1` ni la devuelve en el catálogo (I-06)
+- [x] 3.3 Verificar que `FetchLatestRates` no escribe Mi tasa en `cambiami.rates.v1` ni la devuelve en el catálogo (I-06)
 
 ## 4. Cubits
 
-- [ ] 4.1 Implementar `RatesCubit` con `load`, `refresh` y `retry`; verificar con `blocTest` la secuencia `RatesLoading → RatesLoaded` y `RatesLoaded(isRefreshing: true)` en refresco
-- [ ] 4.2 Verificar que un refresco fallido con datos en pantalla emite `RatesLoaded` con estado `sinConexion` y conserva las filas (D7)
-- [ ] 4.3 Implementar `SelectionCubit` con `select`, `saveCustom` y `clearCustom`; verificar que el estado inicial sale del cache
-- [ ] 4.4 Implementar `CustomRateCubit` con `inputChanged` y `save`; verificar `CustomRateEditing.isValid` con coma, punto, vacío y `0`
-- [ ] 4.5 Verificar que `RatesCubit` y `SelectionCubit` están registrados como `@lazySingleton` y `CustomRateCubit` como `@injectable` (D6)
-- [ ] 4.6 Verificar que `RatesCubit` escucha `onStatusChange`, refresca una sola vez al recuperar internet y cancela la suscripción en `close()` (D12)
+- [x] 4.1 Implementar `RatesCubit` con `load`, `refresh` y `retry`; verificar con `blocTest` la secuencia `RatesLoading → RatesLoaded` y `RatesLoaded(isRefreshing: true)` en refresco
+- [x] 4.2 Verificar que un refresco fallido con datos en pantalla emite `RatesLoaded` con estado `sinConexion` y conserva las filas (D7)
+- [x] 4.3 Implementar `SelectionCubit` con `select`, `saveCustom` y `clearCustom`; verificar que el estado inicial sale del cache
+- [x] 4.4 Implementar `CustomRateCubit` con `inputChanged` y `save`; verificar `CustomRateEditing.isValid` con coma, punto, vacío y `0`
+- [x] 4.5 Verificar que `RatesCubit` y `SelectionCubit` están registrados como `@lazySingleton` y `CustomRateCubit` como `@injectable` (D6)
+- [x] 4.6 Verificar que `RatesCubit` escucha `onStatusChange`, refresca una sola vez al recuperar internet y cancela la suscripción en `close()` (D12)
 
 ## 5. Pantalla Tasas (05)
 
