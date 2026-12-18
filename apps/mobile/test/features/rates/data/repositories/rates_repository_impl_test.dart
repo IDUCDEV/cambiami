@@ -253,6 +253,73 @@ void main() {
       final rows = result.fold((_) => <RateModel>[], (rows) => rows);
       expect(rows, <RateModel>[row]);
     });
+
+    test(
+      'fetchLatestRates escribe cache solo con respuesta válida y no con error',
+      () async {
+        // Arrange
+        await local.saveRates(<RateModel>[
+          row,
+        ], savedAt: DateTime.utc(2026, 12, 15));
+        final before = store.data[PreferencesService.ratesKey];
+
+        final failingRemote = RatesRepositoryImpl(
+          local: local,
+          remote: RatesRemoteDataSource(
+            client: MockClient(
+              (_) async => http.Response('{"message":"boom"}', 500),
+            ),
+            baseUrl: 'http://localhost',
+            publishableKey: 'de_prueba',
+          ),
+          network: _FakeNetworkInfo(),
+        );
+
+        // Act
+        await failingRemote.fetchLatestRates();
+        final afterError = store.data[PreferencesService.ratesKey];
+
+        final okRemote = RatesRepositoryImpl(
+          local: local,
+          remote: RatesRemoteDataSource(
+            client: MockClient(
+              (_) async => http.Response(
+                jsonEncode(<Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'currency_code': 'EUR',
+                    'currency_name': 'Euro',
+                    'symbol': 'EUR',
+                    'decimals': 2,
+                    'type': 'oficial',
+                    'rate_value': 900.0,
+                    'source_code': 'bcv',
+                    'source_name': 'BCV',
+                    'source_url': 'https://www.bcv.org.ve',
+                    'official': true,
+                    'effective_from': '2026-11-04T04:00:00Z',
+                    'fetched_at': '2026-11-04T01:10:00Z',
+                  },
+                ]),
+                200,
+              ),
+            ),
+            baseUrl: 'http://localhost',
+            publishableKey: 'de_prueba',
+          ),
+          network: _FakeNetworkInfo(),
+        );
+        final result = await okRemote.fetchLatestRates();
+        final afterSuccess = store.data[PreferencesService.ratesKey];
+
+        // Assert
+        expect(afterError, before);
+        expect(result.isRight(), isTrue);
+        expect(afterSuccess, isNot(before));
+        final decoded = jsonDecode(afterSuccess!) as Map<String, dynamic>;
+        final rows = decoded['rows'] as List<dynamic>;
+        expect((rows.single as Map<String, dynamic>)['currency_code'], 'EUR');
+      },
+    );
   });
 
   // D5: una preferencia huérfana cae a USD/oficial y se reescribe.

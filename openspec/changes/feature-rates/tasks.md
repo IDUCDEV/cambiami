@@ -18,7 +18,7 @@
 
 ## 3. Usecases
 
-- [ ] 3.1 Implementar `GetCachedRates` y `FetchLatestRates`; verificar que el segundo escribe el cache solo con respuesta válida y no con error
+- [x] 3.1 Implementar `GetCachedRates` y `FetchLatestRates`; verificar que el segundo escribe el cache solo con respuesta válida y no con error
 - [ ] 3.2 Implementar `WatchSelectedRate`, `SelectRate`, `SaveCustomRate` y `ClearCustomRate`; verificar que `saveCustomRate(0)` y `saveCustomRate(-1)` equivalen a borrar
 - [ ] 3.3 Verificar que `FetchLatestRates` no escribe Mi tasa en `cambiami.rates.v1` ni la devuelve en el catálogo (I-06)
 
