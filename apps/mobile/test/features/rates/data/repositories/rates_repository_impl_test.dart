@@ -320,6 +320,63 @@ void main() {
         expect((rows.single as Map<String, dynamic>)['currency_code'], 'EUR');
       },
     );
+
+    test(
+      'fetchLatestRates no toca Mi tasa ni la devuelve en el catalogo (I-06)',
+      () async {
+        // Arrange: hay una "Mi tasa" guardada en su clave propia
+        await local.saveCustomRate(1234.56);
+        final customBefore = store.data[PreferencesService.customRateKey];
+
+        final okRemote = RatesRepositoryImpl(
+          local: local,
+          remote: RatesRemoteDataSource(
+            client: MockClient(
+              (_) async => http.Response(
+                jsonEncode(<Map<String, dynamic>>[
+                  <String, dynamic>{
+                    'currency_code': 'EUR',
+                    'currency_name': 'Euro',
+                    'symbol': 'EUR',
+                    'decimals': 2,
+                    'type': 'oficial',
+                    'rate_value': 900.0,
+                    'source_code': 'bcv',
+                    'source_name': 'BCV',
+                    'source_url': 'https://www.bcv.org.ve',
+                    'official': true,
+                    'effective_from': '2026-11-04T04:00:00Z',
+                    'fetched_at': '2026-11-04T01:10:00Z',
+                  },
+                ]),
+                200,
+              ),
+            ),
+            baseUrl: 'http://localhost',
+            publishableKey: 'de_prueba',
+          ),
+          network: _FakeNetworkInfo(),
+        );
+
+        // Act
+        final result = await okRemote.fetchLatestRates();
+        final customAfter = store.data[PreferencesService.customRateKey];
+        final ratesJson = store.data[PreferencesService.ratesKey];
+
+        // Assert
+        expect(result.isRight(), isTrue);
+        // Mi tasa no se escribe en cambiami.rates.v1
+        final decoded = jsonDecode(ratesJson!) as Map<String, dynamic>;
+        final codes = (decoded['rows'] as List<dynamic>)
+            .map((row) => (row as Map<String, dynamic>)['currency_code'])
+            .toSet();
+        expect(codes, <String>{'EUR'});
+        // La clave de Mi tasa no fue tocada
+        expect(customAfter, customBefore);
+        // Y no se puede reconstruir como CustomRate del catalogo
+        expect(codes.contains('custom'), isFalse);
+      },
+    );
   });
 
   // D5: una preferencia huérfana cae a USD/oficial y se reescribe.
