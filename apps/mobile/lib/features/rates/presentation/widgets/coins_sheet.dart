@@ -40,7 +40,12 @@ class _CoinsSheetState extends State<CoinsSheet> {
     return Container(
       key: const Key('coins_sheet'),
       height: 404,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        16 + MediaQuery.of(context).padding.bottom,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.bgSurface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
