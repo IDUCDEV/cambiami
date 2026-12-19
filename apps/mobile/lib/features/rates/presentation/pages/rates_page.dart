@@ -67,7 +67,7 @@ class _RatesViewState extends State<_RatesView> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
+      useRootNavigator: true,
       builder: (_) => CoinsSheet(
         rates: rates,
         selected: selected,
@@ -86,7 +86,7 @@ class _RatesViewState extends State<_RatesView> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
+      useRootNavigator: true,
       builder: (_) => MiTasaSheet(
         initialValue: initial,
         onSave: (raw) {
