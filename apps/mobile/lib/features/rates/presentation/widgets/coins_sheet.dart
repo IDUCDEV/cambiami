@@ -82,26 +82,29 @@ class _CoinsSheetState extends State<CoinsSheet> {
                     activeLabel: l10n.coinsInCalculator,
                     onTap: () => setState(() => _draft = CatalogRate(rate)),
                   ),
-                ListTile(
-                  key: const Key('my_rate_row'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.myRateTitle,
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: AppColors.textPrimary,
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    key: const Key('my_rate_row'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      l10n.myRateTitle,
+                      style: AppTypography.bodyStrong.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  subtitle: Text(
-                    draft is CustomRate
-                        ? l10n.coinsInCalculator
-                        : l10n.coinsDefine,
-                    style: AppTypography.caption.copyWith(
-                      color: draft is CustomRate
-                          ? AppColors.brandPrimary
-                          : AppColors.textSecondary,
+                    subtitle: Text(
+                      draft is CustomRate
+                          ? l10n.coinsInCalculator
+                          : l10n.coinsDefine,
+                      style: AppTypography.caption.copyWith(
+                        color: draft is CustomRate
+                            ? AppColors.brandPrimary
+                            : AppColors.textSecondary,
+                      ),
                     ),
+                    onTap: widget.onOpenCustomRate,
                   ),
-                  onTap: widget.onOpenCustomRate,
                 ),
               ],
             ),
