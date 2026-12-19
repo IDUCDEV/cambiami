@@ -4,6 +4,7 @@ import 'package:cambiami/core/di/service_locator.dart';
 import 'package:cambiami/core/domain/entities/rate.dart';
 import 'package:cambiami/core/domain/entities/selected_rate.dart';
 import 'package:cambiami/core/domain/enums/rate_type.dart';
+import 'package:cambiami/core/formatters/es_ve_formatter.dart';
 import 'package:cambiami/core/theme/app_colors.dart';
 import 'package:cambiami/core/theme/app_typography.dart';
 import 'package:cambiami/features/rates/presentation/cubit/rates_cubit.dart';
@@ -64,15 +65,25 @@ class _RatesViewState extends State<_RatesView> {
     final selectionCubit = context.read<SelectionCubit>();
     final current = selectionCubit.state;
     final selected = current is SelectionLoaded ? current.selected : null;
+    final official = rates.where((r) => r.official).toList();
+    final p2p = rates.where((r) => !r.official).toList();
+    final p2pAvg = p2p.where((r) => r.type == RateType.p2pAvg).toList();
+    final selectable = <Rate>[
+      ...official,
+      if (p2pAvg.isNotEmpty) ...p2pAvg else ...p2p,
+    ];
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
       builder: (_) => CoinsSheet(
-        rates: rates,
+        rates: selectable,
         selected: selected,
         onApply: (rate) => unawaited(selectionCubit.select(rate)),
-        onOpenCustomRate: () => _openMiTasa(context),
+        onOpenCustomRate: () {
+          Navigator.of(context, rootNavigator: true).pop();
+          unawaited(_openMiTasa(context));
+        },
       ),
     );
   }
@@ -81,7 +92,7 @@ class _RatesViewState extends State<_RatesView> {
     final selectionCubit = context.read<SelectionCubit>();
     final current = selectionCubit.state;
     final initial = current is SelectionLoaded && current.selected is CustomRate
-        ? (current.selected as CustomRate).value.toString()
+        ? _formatEditableRate((current.selected as CustomRate).value)
         : '';
     await showModalBottomSheet<void>(
       context: context,
@@ -90,8 +101,7 @@ class _RatesViewState extends State<_RatesView> {
       builder: (_) => MiTasaSheet(
         initialValue: initial,
         onSave: (raw) {
-          final normalized = raw.replaceAll('.', '').replaceAll(',', '.');
-          final value = double.tryParse(normalized);
+          final value = EsVeFormatter.parse(raw);
           if (value == null || value <= 0) {
             unawaited(selectionCubit.clearCustom());
           } else {
@@ -100,6 +110,18 @@ class _RatesViewState extends State<_RatesView> {
         },
       ),
     );
+  }
+
+  String _formatEditableRate(double value) {
+    // Formato editable es-VE: coma decimal, sin separador de miles.
+    // Evita round-trips rotos (p. ej. "1000.0" -> "10000") al guardar.
+    var fixed = value.toStringAsFixed(6);
+    fixed = fixed.replaceFirst(RegExp(r'0+$'), '');
+    fixed = fixed.replaceFirst(RegExp(r'\.$'), '');
+    final parts = fixed.split('.');
+    final decimals = parts.length == 2 ? parts[1] : '';
+    final padded = decimals.length < 2 ? decimals.padRight(2, '0') : decimals;
+    return '${parts[0]},$padded';
   }
 
   @override

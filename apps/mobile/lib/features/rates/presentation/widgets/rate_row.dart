@@ -20,6 +20,9 @@ class RateRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final name = rate.official
+        ? '${rate.currencyName} BCV'
+        : '${rate.currencyName} paralelo';
     return GestureDetector(
       key: Key('rate_row_${rate.currencyCode}_${rate.type.name}'),
       behavior: HitTestBehavior.opaque,
@@ -33,7 +36,7 @@ class RateRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${rate.currencyName} (${rate.currencyCode})',
+                    '$name (${rate.currencyCode})',
                     style: AppTypography.bodyStrong.copyWith(
                       color: AppColors.textPrimary,
                     ),
