@@ -70,11 +70,11 @@ sin mergear y sus ramas se eliminaron.
 | 2026-12-18 | Colector | `make collect` con el secreto de `supabase/functions/.env` | `rates_latest` con filas para probar selección | HTTP 200 con `{"message":"name resolution failed"}`; el edge runtime no resuelve `bcv.org.ve` ni `p2p.binance.com` desde este entorno y `rates_latest` sigue `[]` | `make collect` + `curl` a `/rest/v1/rates_latest` |
 | 2026-12-18 | Datos de prueba | Siembra directa con `record_rate_snapshot` (sin red externa) | Dos filas visibles en `rates_latest` | IDs 15 y 16: `USD/bcv/oficial 36.5` y `USD/binance_p2p/p2p_avg 37.2`; `GET /rest/v1/rates_latest` devuelve 200 con ambas filas | `psql` local + `curl` con clave publicable |
 | 2026-12-18 | UX sheets | Los sheets `Monedas` y `Mi tasa` quedaban detrás de la barra de tabs de la app (`AppTabBar`: Tasas/Calculadora/Configuración) porque el modal se abría en el navigator del shell, debajo del overlay del tab bar | Sheet visible por delante de la barra de tabs de la app | `showModalBottomSheet` usa `useRootNavigator: true` en ambos sheets para abrir sobre el navigator raíz (mismo criterio que `/informacion`) | `fix(rates)` commit `901ca72` |
+| 2026-12-20 | Manual 7.6 | Selección de moneda persiste tras reiniciar; Mi tasa guarda/borra y persiste; modo avión con cache + Reintentar | Selección restaurada, Mi tasa restaurada/borrada según caso, filas conservadas y estado `sinConexion` | Confirmado por el usuario en Linux con snapshots locales sembrados | Sesión de verificación manual |
 
 **Desviaciones y TODO pendientes del reporte:**
 
 - No se llama a `Supabase.initialize`: el datasource lee PostgREST con `http` según ADR 0005. La inyección desde `.env` se hace igual, vía `dotenv.env`.
 - El `COLLECTOR_SECRET` no faltaba: vive en `supabase/functions/.env` (gitignore). `make collect` lo toma del entorno; ahora el target usa `@curl` para no imprimir el header con el secreto en la terminal.
 - Tarea 7.2 sigue bloqueada: no existen `AppShell`/`CalculatorCubit` en esta rama.
-- Tarea 7.6 queda parcial: ya están verificados el arranque limpio, el estado vacío con `Reintentar` y la corrección de los sheets. Como el colector no alcanza las fuentes externas aquí, se sembraron dos snapshots de prueba; ahora faltan comprobar en pantalla modo avión con cache, selección tras reiniciar y Mi tasa tras reiniciar.
 - `SUPABASE_ANON_KEY` se acepta como alternativa a `SUPABASE_PUBLISHABLE_KEY`; `SERVICE_ROLE_KEY`, `SECRET_KEY` y `COLLECTOR_SECRET` nunca se inyectan en la app.
