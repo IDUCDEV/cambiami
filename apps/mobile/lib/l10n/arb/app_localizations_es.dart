@@ -40,4 +40,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cancel => 'Cancelar';
+
+  @override
+  String get ratesTitle => 'Tasas';
+
+  @override
+  String get ratesUpdating => 'Actualizando tasas';
+
+  @override
+  String get ratesEmpty => 'No hay tasas publicadas.';
+
+  @override
+  String get ratesRetry => 'Reintentar';
+
+  @override
+  String get ratesSectionOfficial => 'Oficial';
+
+  @override
+  String get ratesSectionP2P => 'Paralelo';
+
+  @override
+  String get ratesMethodNote =>
+      'La tasa P2P es un promedio informativo y no representa un precio oficial.';
+
+  @override
+  String get ratesSource => 'Fuente';
+
+  @override
+  String get ratesUpdated => 'Actualizado';
+
+  @override
+  String get ratesStatusOk => 'Al día';
+
+  @override
+  String get ratesStatusStale => 'Desactualizado';
+
+  @override
+  String get ratesStatusOffline => 'Sin conexión';
+
+  @override
+  String get ratesGap => 'Brecha';
+
+  @override
+  String get coinsTitle => 'Monedas';
+
+  @override
+  String get coinsApply => 'Aplicar';
+
+  @override
+  String get coinsInCalculator => 'En calculadora';
+
+  @override
+  String get coinsDefine => 'Definir';
+
+  @override
+  String get myRateTitle => 'Mi tasa';
+
+  @override
+  String get myRateSave => 'Guardar';
+
+  @override
+  String get myRateHelper => 'Usa esta tasa para calcular con tu propio valor.';
+
+  @override
+  String get myRateHint => '0,00';
 }

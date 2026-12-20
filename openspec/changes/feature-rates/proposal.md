@@ -21,6 +21,10 @@ tasa manual. No toca el backend ni la conversión.
   conectividad y permite refrescar al reconectar.
 - Repositorio con seis operaciones: cache, red, observación de la selección,
   selección, guardar y borrar Mi tasa.
+- Dependencia `fpdart` en `pubspec.yaml`: los contratos de este change usan
+  `Either`/`Unit`, igual que ADR 0004 y `docs/FEATURES.md`. AGENTS.md §5 prohíbe
+  agregar `fpdart` salvo change que lo justifique; este change lo justifica para
+  no reescribir los contratos de dominio de las tres features.
 - `RatesCubit`, `SelectionCubit` y `CustomRateCubit` con sus estados.
 - Pantalla 05 Tasas (catálogo agrupado, skeleton, vacío y error), sheet 09 Monedas
   y sheet 09b Mi tasa.
@@ -47,7 +51,7 @@ colisionan porque el spec del backend no usa IDs y acá se numeran como
 
 - `apps/mobile/lib/core/domain/entities/{rate,selected_rate}.dart`.
 - `apps/mobile/lib/core/network/{network_info,network_info_impl}.dart`.
-- `apps/mobile/pubspec.yaml` (`internet_connection_checker_plus`).
+- `apps/mobile/pubspec.yaml` (`internet_connection_checker_plus` y `fpdart`).
 - `apps/mobile/lib/features/rates/{data,domain,presentation}/`.
 - `apps/mobile/lib/core/di/service_locator.dart` (registro de datasources,
   repositorio, usecases y cubits).

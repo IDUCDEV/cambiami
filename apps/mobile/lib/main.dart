@@ -3,10 +3,24 @@ import 'package:cambiami/core/router/app_router.dart';
 import 'package:cambiami/core/widgets/app_bootstrap.dart';
 import 'package:cambiami/core/widgets/splash_page.dart';
 import 'package:cambiami/l10n/arb/app_localizations.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // `.env` es local (gitignore), así que no se declara como asset: se inyecta
+  // con `--dart-define-from-file=.env` y se vuelca a `dotenv.env` para que el
+  // código de la app lea las mismas claves que en el patrón con flutter_dotenv.
+  dotenv.loadFromString(
+    envString:
+        'SUPABASE_URL=${const String.fromEnvironment('SUPABASE_URL')}\n'
+        'SUPABASE_PUBLISHABLE_KEY='
+        '${const String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY')}\n'
+        'SUPABASE_ANON_KEY='
+        '${const String.fromEnvironment('SUPABASE_ANON_KEY')}',
+    isOptional: true,
+  );
   runApp(const MyApp());
 }
 

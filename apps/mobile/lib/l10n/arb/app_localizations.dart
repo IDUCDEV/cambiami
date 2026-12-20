@@ -154,6 +154,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cancelar'**
   String get cancel;
+
+  /// No description provided for @ratesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tasas'**
+  String get ratesTitle;
+
+  /// No description provided for @ratesUpdating.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizando tasas'**
+  String get ratesUpdating;
+
+  /// No description provided for @ratesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay tasas publicadas.'**
+  String get ratesEmpty;
+
+  /// No description provided for @ratesRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get ratesRetry;
+
+  /// No description provided for @ratesSectionOfficial.
+  ///
+  /// In es, this message translates to:
+  /// **'Oficial'**
+  String get ratesSectionOfficial;
+
+  /// No description provided for @ratesSectionP2P.
+  ///
+  /// In es, this message translates to:
+  /// **'Paralelo'**
+  String get ratesSectionP2P;
+
+  /// No description provided for @ratesMethodNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La tasa P2P es un promedio informativo y no representa un precio oficial.'**
+  String get ratesMethodNote;
+
+  /// No description provided for @ratesSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuente'**
+  String get ratesSource;
+
+  /// No description provided for @ratesUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizado'**
+  String get ratesUpdated;
+
+  /// No description provided for @ratesStatusOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get ratesStatusOk;
+
+  /// No description provided for @ratesStatusStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactualizado'**
+  String get ratesStatusStale;
+
+  /// No description provided for @ratesStatusOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get ratesStatusOffline;
+
+  /// No description provided for @ratesGap.
+  ///
+  /// In es, this message translates to:
+  /// **'Brecha'**
+  String get ratesGap;
+
+  /// No description provided for @coinsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Monedas'**
+  String get coinsTitle;
+
+  /// No description provided for @coinsApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get coinsApply;
+
+  /// No description provided for @coinsInCalculator.
+  ///
+  /// In es, this message translates to:
+  /// **'En calculadora'**
+  String get coinsInCalculator;
+
+  /// No description provided for @coinsDefine.
+  ///
+  /// In es, this message translates to:
+  /// **'Definir'**
+  String get coinsDefine;
+
+  /// No description provided for @myRateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi tasa'**
+  String get myRateTitle;
+
+  /// No description provided for @myRateSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get myRateSave;
+
+  /// No description provided for @myRateHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa esta tasa para calcular con tu propio valor.'**
+  String get myRateHelper;
+
+  /// No description provided for @myRateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'0,00'**
+  String get myRateHint;
 }
 
 class _AppLocalizationsDelegate

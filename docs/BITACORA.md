@@ -57,3 +57,24 @@ observaron en el mismo PR, sobre el mismo workflow.
 El PR #7 también ejercitó la regeneración de DI/l10n: `make gen`, `make l10n` y
 `git diff --exit-code` no encontraron deriva. Los tres PRs de prueba se cerraron
 sin mergear y sus ramas se eliminaron.
+
+### 2026-12-18 · `feature-rates`: credenciales locales y DI
+
+| Fecha | Capa | Prueba | Resultado esperado | Resultado real | Evidencia |
+|---|---|---|---|---|---|
+| 2026-12-18 | Config | `apps/mobile/.env` inyectado por `make run-linux` | La app lee URL y clave sin commitear secretos | `flutter run -d linux --dart-define-from-file=.env`; `main.dart` vuelca los defines a `dotenv.env` | `Makefile` (`ENV_DEFINE`), `lib/main.dart` |
+| 2026-12-18 | CI | `flutter test` sin `.env` en el checkout | El gate pasa sin secretos | 219 tests verdes; `.env` no se declara como asset | `make check-ci git-verify` |
+| 2026-12-18 | DI | Arrancar dos veces seguidas | No reaparece `RatesCubit is already registered inside GetIt` | Segundo arranque limpio; el primero mostró `AssetManifest.bin` transitorio por el bundle stale tras tocar `pubspec.yaml` | `make run-linux` |
+| 2026-12-18 | Backend | `GET /rest/v1/rates_latest` con la clave publicable local | 200 con lista vacía | HTTP 200, cuerpo `[]` | `curl` a `http://127.0.0.1:54321/rest/v1/rates_latest` |
+| 2026-12-18 | Manual | Arranque de la app con `rates_latest` vacío | Estado `RatesEmpty`: `No hay tasas publicadas.` y botón `Reintentar` | Confirmado en pantalla: la app arranca y muestra el mensaje con su botón de reintento | Comunicación directa con el usuario + `make run-linux` |
+| 2026-12-18 | Colector | `make collect` con el secreto de `supabase/functions/.env` | `rates_latest` con filas para probar selección | HTTP 200 con `{"message":"name resolution failed"}`; el edge runtime no resuelve `bcv.org.ve` ni `p2p.binance.com` desde este entorno y `rates_latest` sigue `[]` | `make collect` + `curl` a `/rest/v1/rates_latest` |
+| 2026-12-18 | Datos de prueba | Siembra directa con `record_rate_snapshot` (sin red externa) | Dos filas visibles en `rates_latest` | IDs 15 y 16: `USD/bcv/oficial 36.5` y `USD/binance_p2p/p2p_avg 37.2`; `GET /rest/v1/rates_latest` devuelve 200 con ambas filas | `psql` local + `curl` con clave publicable |
+| 2026-12-18 | UX sheets | Los sheets `Monedas` y `Mi tasa` quedaban detrás de la barra de tabs de la app (`AppTabBar`: Tasas/Calculadora/Configuración) porque el modal se abría en el navigator del shell, debajo del overlay del tab bar | Sheet visible por delante de la barra de tabs de la app | `showModalBottomSheet` usa `useRootNavigator: true` en ambos sheets para abrir sobre el navigator raíz (mismo criterio que `/informacion`) | `fix(rates)` commit `901ca72` |
+| 2026-12-20 | Manual 7.6 | Selección de moneda persiste tras reiniciar; Mi tasa guarda/borra y persiste; modo avión con cache + Reintentar | Selección restaurada, Mi tasa restaurada/borrada según caso, filas conservadas y estado `sinConexion` | Confirmado por el usuario en Linux con snapshots locales sembrados | Sesión de verificación manual |
+
+**Desviaciones y TODO pendientes del reporte:**
+
+- No se llama a `Supabase.initialize`: el datasource lee PostgREST con `http` según ADR 0005. La inyección desde `.env` se hace igual, vía `dotenv.env`.
+- El `COLLECTOR_SECRET` no faltaba: vive en `supabase/functions/.env` (gitignore). `make collect` lo toma del entorno; ahora el target usa `@curl` para no imprimir el header con el secreto en la terminal.
+- Tarea 7.2 sigue bloqueada: no existen `AppShell`/`CalculatorCubit` en esta rama.
+- `SUPABASE_ANON_KEY` se acepta como alternativa a `SUPABASE_PUBLISHABLE_KEY`; `SERVICE_ROLE_KEY`, `SECRET_KEY` y `COLLECTOR_SECRET` nunca se inyectan en la app.
